@@ -1,6 +1,7 @@
 import type { FloorWindow } from '../state/model.ts';
 import { floorsIn, maxWindMph, targetFloor, type Conditions } from '../state/scenario.ts';
 import { formatWindow, ordinal } from './copy.ts';
+import { windUnit } from './units.ts';
 
 /** Share of the strip a segment needs before its floor label fits. */
 const LABEL_MIN_SHARE = 0.06;
@@ -31,6 +32,7 @@ export function renderStrip(
   }
 
   key.replaceChildren();
+  key.setAttribute('aria-label', `Winds that land on each floor, in ${windUnit()}`);
   const addKey = (text: string, floor?: number) => {
     const item = document.createElement('li');
     const swatch = document.createElement('span');

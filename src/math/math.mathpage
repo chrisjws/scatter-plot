@@ -1,3 +1,7 @@
+<p class="metric-only note">
+  Your setup and its winds are shown in metric. The building is defined in feet and inches, so the
+  derivation stays in them. 1 inch is 2.54 cm and 1 foot is 0.3048 m.
+</p>
 <section>
   <h2>The question</h2>
   <p>
@@ -115,24 +119,24 @@
       <tr><th scope="row">0% humidity</th><td data-v="rho-dry"></td><td data-v="winds-dry"></td></tr>
       <tr><th scope="row">100% humidity</th><td data-v="rho-humid"></td><td data-v="winds-humid"></td></tr>
       <tr><th scope="row">Sea level</th><td data-v="rho-sea"></td><td data-v="winds-sea"></td></tr>
-      <tr><th scope="row">5,280 ft up</th><td data-v="rho-mile"></td><td data-v="winds-mile"></td></tr>
+      <tr><th scope="row"><span data-v="mile"></span> up</th><td data-v="rho-mile"></td><td data-v="winds-mile"></td></tr>
     </tbody>
   </table>
   <p>
     Humid air is slightly lighter than dry air, which surprises people. It barely matters here.
-    Elevation does. The temperature is fixed at 68 °F.
+    Elevation does. The temperature is fixed at <span class="us-only">68 °F</span><span class="metric-only">20 °C</span>.
   </p>
 </section>
 
 <section>
   <h2>The meter, and why gusts arrive changed</h2>
   <p>
-    The wind meter is 100 yards upwind, so it sees each gust first. Wind averaging \(U\) covers that
+    The wind meter is <span class="us-only">100 yards</span><span class="metric-only">91 m</span> upwind, so it sees each gust first. Wind averaging \(U\) covers that
     distance \(d\) in:
   </p>
   \[ \tau = \frac{d}{U} \]
   <p>
-    At <span data-v="mean-wind"></span> mph that is about <span data-v="travel"></span> seconds. But a
+    At <span data-v="mean-wind"></span> that is about <span data-v="travel"></span> seconds. But a
     gust is a swirl of air, not a parcel in the post. It falls apart on the way, and small fast swirls
     go first. At frequency \(f\), this fraction of the gust survives the trip:
   </p>

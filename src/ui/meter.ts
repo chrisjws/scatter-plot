@@ -2,6 +2,7 @@ import { MPS_PER_MPH, type GustyWind } from '../physics/index.ts';
 import { meanGustMph, type FloorWindow } from '../state/model.ts';
 import { travelLabel } from './copy.ts';
 import { byId } from './dom.ts';
+import { windNumber, windUnit } from './units.ts';
 
 const WIDTH = 380;
 /** "Reaching you now". The chart spans 1.5 travel times, so this is one travel time back. */
@@ -79,7 +80,7 @@ export function createMeter(): Meter {
       line.setAttribute('points', points.join(' '));
       dot.setAttribute('cx', String(MARKER_X));
       dot.setAttribute('cy', yFor(wind.readingMps(clockS - wind.travelS)).toFixed(1));
-      reading.textContent = `${Math.max(0, now / MPS_PER_MPH).toFixed(1)} mph`;
+      reading.textContent = `${windNumber(Math.max(0, now / MPS_PER_MPH))} ${windUnit()}`;
     },
   };
 }

@@ -13,6 +13,21 @@
       type="font/woff2"
       crossorigin
     />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="%SITE_URL%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Balcony Drop" />
+    <meta property="og:title" content="Balcony Drop" />
+    <meta property="og:description" content="Drop a log off a balcony. Let the wind do the rest." />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:image" content="%SITE_URL%social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A stick figure on a plank drops a log on the neighbor one balcony down. The neighbor says HEY!"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Balcony Drop</title>
   </head>
   <body>
@@ -46,11 +61,14 @@
           </div>
           <input type="range" id="wind" min="0" max="50" step="0.1" />
           <div id="strip-bar" aria-hidden="true"></div>
-          <ul id="strip-key" aria-label="Winds that land on each floor, in mph"></ul>
+          <ul id="strip-key"></ul>
         </div>
         <div id="gust-panel" hidden>
           <div class="wind-row">
-            <span>Meter, 100 yards upwind</span>
+            <span
+              >Meter, <span class="us-only">100 yards</span
+              ><span class="metric-only">91 m</span> upwind</span
+            >
             <span id="reading"></span>
           </div>
           <svg
@@ -115,7 +133,7 @@
           </div>
         </details>
         <label class="check"><input type="checkbox" id="real-speed" /> Real speed</label>
-        <button type="button" id="copy-link">Copy link</button>
+        <button type="button" id="share">Copy link</button>
       </section>
     </main>
     <main id="view-odds" class="page" hidden>
@@ -175,7 +193,8 @@
             </div>
             <p class="range"></p>
             <p class="note">
-              Go when the meter shows the right wind. That wind is still 100 yards away.
+              Go when the meter shows the right wind. That wind is still
+              <span class="us-only">100 yards</span><span class="metric-only">91 m</span> away.
             </p>
           </li>
           <li data-strategy="wait">
@@ -229,6 +248,20 @@
       </header>
       <div id="math-body"></div>
     </main>
+    <footer>
+      <div id="units" role="group" aria-label="Units">
+        <button type="button" value="us">mph, in, ft</button>
+        <button type="button" value="metric">km/h, cm, m</button>
+      </div>
+      <p class="links">
+        <a data-route="math" href="#/math">How it works</a>
+        <a href="%REPO_URL%">Source code</a>
+      </p>
+      <p>For amusement and arithmetic. Please use a bathroom.</p>
+      <p class="dedication">
+        To the prick downstairs who never failed to issue a noise complaint. Fuck you.
+      </p>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

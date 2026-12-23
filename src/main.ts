@@ -5,6 +5,7 @@ import { byId } from './ui/dom.ts';
 import { showMath } from './ui/math-view.ts';
 import { createOddsView } from './ui/odds.ts';
 import { createPlayView } from './ui/play.ts';
+import { savedUnits, setUnits, UNITS, type Units } from './ui/units.ts';
 
 const TITLES: Readonly<Record<Route, string>> = {
   play: 'Balcony Drop',
@@ -53,6 +54,24 @@ const odds = createOddsView((s) => {
   odds.show(s);
 });
 
+const unitButtons = [...document.querySelectorAll<HTMLButtonElement>('#units button')];
+
+function showUnits(units: Units): void {
+  // Fixed text in both units is switched by the style sheet.
+  document.documentElement.dataset.units = units;
+  for (const b of unitButtons) b.setAttribute('aria-pressed', String(b.value === units));
+}
+
+for (const b of unitButtons) {
+  b.addEventListener('click', () => {
+    const units = UNITS.find((u) => u === b.value);
+    if (!units) return;
+    setUnits(units, () => localStorage);
+    showUnits(units);
+    show(false);
+  });
+}
+
 function show(moveFocus: boolean): void {
   for (const r of ROUTES) views[r].hidden = r !== route;
   document.title = TITLES[route];
@@ -79,4 +98,7 @@ window.addEventListener('hashchange', () => {
   show(route !== before);
 });
 
+const units = savedUnits(() => localStorage);
+setUnits(units);
+showUnits(units);
 show(false);

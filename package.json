@@ -1,6 +1,7 @@
 {
   "name": "scatter-plot",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "engines": {
@@ -14,6 +15,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "npm run build && playwright test --workers=6",
+    "images": "npm run build && node build/make-images.ts",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."
   },

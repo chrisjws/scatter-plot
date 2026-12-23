@@ -25,6 +25,7 @@ import {
   ordinal,
 } from './copy.ts';
 import { byId } from './dom.ts';
+import { formatElevation, formatGap, spokenGap, windNumber, windUnit } from './units.ts';
 
 const STRATEGIES = ['random', 'live', 'wait'] as const;
 /** Lets a dragged slider settle before starting a simulation. */
@@ -124,7 +125,7 @@ export function createOddsView(onScenario: (s: Scenario) => void): OddsView {
   }
 
   function showTable(s: Scenario): void {
-    tableCaption.textContent = `Winning winds in mph at a ${s.gapIn} in gap`;
+    tableCaption.textContent = `Winning winds in ${windUnit()} at a ${formatGap(s.gapIn)} gap`;
     tableBody.replaceChildren();
     for (const { target, label } of TABLE_FLOORS) {
       const row = tableBody.insertRow();
@@ -151,8 +152,8 @@ export function createOddsView(onScenario: (s: Scenario) => void): OddsView {
     }
     orientation.value = s.orientation;
     gap.value = String(s.gapIn);
-    gapOut.textContent = `${s.gapIn} in`;
-    gap.setAttribute('aria-valuetext', `${s.gapIn} inches`);
+    gapOut.textContent = formatGap(s.gapIn);
+    gap.setAttribute('aria-valuetext', spokenGap(s.gapIn));
 
     clearBars();
     showTable(s);
@@ -168,8 +169,8 @@ export function createOddsView(onScenario: (s: Scenario) => void): OddsView {
       s.humidityPct === DEFAULT_CONDITIONS.humidityPct &&
       s.elevationFt === DEFAULT_CONDITIONS.elevationFt
         ? ''
-        : ` Air: ${s.humidityPct}% humidity, ${s.elevationFt.toLocaleString('en-US')} ft up.`;
-    setup.textContent = `Aiming a ${describeLog(s.orientation)} at the ${ordinal(targetFloor(s.target))} floor${s.target === 10 ? ' from the 10th' : ''}. Wind averages ${meanGustMph(w).toFixed(1)} mph, the middle of the winning range, with 15% gusts.${air}`;
+        : ` Air: ${s.humidityPct}% humidity, ${formatElevation(s.elevationFt)} up.`;
+    setup.textContent = `Aiming a ${describeLog(s.orientation)} at the ${ordinal(targetFloor(s.target))} floor${s.target === 10 ? ' from the 10th' : ''}. Wind averages ${windNumber(meanGustMph(w))} ${windUnit()}, the middle of the winning range, with 15% gusts.${air}`;
     status.textContent = 'Dropping a lot of logs...';
     const id = runId;
     startTimer = window.setTimeout(() => {

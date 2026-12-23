@@ -78,6 +78,12 @@ ul {
   padding: 0;
 }
 
+/* Text that differs by unit is written out twice. */
+:root[data-units='metric'] .us-only,
+:root:not([data-units='metric']) .metric-only {
+  display: none;
+}
+
 /* One screen on a phone: the scene takes whatever height the controls leave. */
 .play {
   display: grid;
@@ -199,6 +205,7 @@ button:disabled {
 }
 
 #modes button[aria-pressed='true'],
+#units button[aria-pressed='true'],
 .targets button[aria-pressed='true'],
 #drop {
   background: var(--ink);
@@ -757,6 +764,42 @@ summary {
   color: var(--muted);
   font-size: 0.8em;
   letter-spacing: 0.05em;
+}
+
+footer {
+  max-width: 700px;
+  margin: 24px auto 0;
+  padding: 16px 14px 32px;
+  border-top: 1px solid var(--none);
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+#units {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 300px;
+  margin: 0 auto 8px;
+}
+
+.dedication {
+  margin-top: 16px;
+  font-style: italic;
+}
+
+footer .links {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
 }
 
 @media (min-width: 900px) {

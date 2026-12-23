@@ -12,6 +12,7 @@ import { travelTimeS } from '../physics/wind.ts';
 import { targetWindow, windowForFloor, type FloorWindow } from '../state/model.ts';
 import { targetFloor, type Conditions } from '../state/scenario.ts';
 import { describeLog, formatWindow, ordinal } from '../ui/copy.ts';
+import { formatElevation, formatGap, windNumber, windUnit } from '../ui/units.ts';
 
 /** Smallest gap that works for a sideways log in normal air, rounded up to a quarter inch. */
 export function smallestGapIn(floorsDown: number): number {
@@ -37,7 +38,7 @@ const inches = (m: number): string => (m / M_PER_IN).toFixed(2);
 
 const windsFor = (c: Conditions): string => {
   const w: FloorWindow | null = windowForFloor(c, targetFloor(c.target));
-  return w ? `${formatWindow(w)} mph` : 'no wind works';
+  return w ? `${formatWindow(w)} ${windUnit()}` : 'no wind works';
 };
 
 /** Every computed number on the math page, by the name in its `data-v` attribute. */
@@ -58,7 +59,7 @@ export function mathValues(c: Conditions, windows: FloorWindow[]): Record<string
     'k-side': drag.sidePerM.toFixed(5),
     'k-end': drag.endPerM.toFixed(5),
     'k-tumble': drag.tumblingPerM.toFixed(5),
-    setup: `${ordinal(targetFloor(c.target))} floor${c.target === 10 ? ' from the 10th' : ''}, ${describeLog(c.orientation)}, ${c.gapIn} in gap`,
+    setup: `${ordinal(targetFloor(c.target))} floor${c.target === 10 ? ' from the 10th' : ''}, ${describeLog(c.orientation)}, ${formatGap(c.gapIn)} gap`,
     'rho-dry': density(c.elevationFt, 0),
     'rho-humid': density(c.elevationFt, 100),
     'winds-dry': windsFor({ ...c, humidityPct: 0 }),
@@ -67,7 +68,8 @@ export function mathValues(c: Conditions, windows: FloorWindow[]): Record<string
     'rho-mile': density(5280, c.humidityPct),
     'winds-sea': windsFor({ ...c, elevationFt: 0 }),
     'winds-mile': windsFor({ ...c, elevationFt: 5280 }),
-    'mean-wind': meanMph.toFixed(1),
+    'mean-wind': `${windNumber(meanMph)} ${windUnit()}`,
+    mile: formatElevation(5280),
     travel: travelTimeS(meanMph * MPS_PER_MPH).toFixed(0),
     'original-limit': inches(impossibleGapM(2)),
   };

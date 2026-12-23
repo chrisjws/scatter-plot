@@ -34,7 +34,16 @@ import {
 } from './copy.ts';
 import { byId } from './dom.ts';
 import { createMeter } from './meter.ts';
+import { setUpShareButton } from './share.ts';
 import { renderStrip } from './strip.ts';
+import {
+  currentUnits,
+  formatElevation,
+  formatGap,
+  spokenElevation,
+  spokenGap,
+  windUnit,
+} from './units.ts';
 import { startWindClock } from './wind-clock.ts';
 
 const SUGGEST_DELAY_MS = 150;
@@ -83,7 +92,6 @@ export function createPlayView({
   const gapOut = byId('gap-out', HTMLOutputElement);
   const humidityOut = byId('humidity-out', HTMLOutputElement);
   const elevationOut = byId('elevation-out', HTMLOutputElement);
-  const copyLink = byId('copy-link', HTMLButtonElement);
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const scores = openScoreBook(() => localStorage);
@@ -95,9 +103,9 @@ export function createPlayView({
   let gustsKey = '';
   let windows: FloorWindow[] = [];
   let windowsFor = '';
+  let shownUnits = currentUnits();
   let dropping = false;
   let suggestTimer = 0;
-  let copyTimer = 0;
 
   function announce(text: string): void {
     if (result.textContent !== text) result.textContent = text;
@@ -128,7 +136,7 @@ export function createPlayView({
     suggestTimer = window.setTimeout(() => {
       const gapIn = smallestWorkingGap(scenario);
       if (gapIn === null) return;
-      suggest.textContent = `Use a ${gapIn} in gap`;
+      suggest.textContent = `Use a ${formatGap(gapIn)} gap`;
       suggest.dataset.gap = String(gapIn);
       suggest.hidden = false;
     }, SUGGEST_DELAY_MS);
@@ -146,8 +154,10 @@ export function createPlayView({
     if (conditionsChanged) {
       windows = allWindows(s);
       windowsFor = conditionsKey;
-      renderStrip(stripBar, stripKey, s, windows);
     }
+    const relabel = conditionsChanged || shownUnits !== currentUnits();
+    shownUnits = currentUnits();
+    if (relabel) renderStrip(stripBar, stripKey, s, windows);
 
     const target = targetWindow(s, windows);
     const nextGustsKey = `${conditionsKey}#${seed}`;
@@ -157,6 +167,8 @@ export function createPlayView({
       meter.setup(gusts, target);
       clock.reset();
     }
+    // The reading would otherwise keep its old unit while the wind is paused.
+    if (relabel) meter.draw(clock.nowS);
     clock.held = !isGust;
 
     for (const b of modeButtons) b.setAttribute('aria-pressed', String(b.value === mode));
@@ -165,7 +177,7 @@ export function createPlayView({
     aimButton.hidden = isGust;
     pauseButton.hidden = !isGust;
     newWindButton.hidden = !isGust;
-    gustTarget.textContent = target ? `Aim for ${formatWindow(target)} mph` : '';
+    gustTarget.textContent = target ? `Aim for ${formatWindow(target)} ${windUnit()}` : '';
     showScore();
 
     for (const b of targetButtons) {
@@ -180,12 +192,12 @@ export function createPlayView({
     gap.value = String(s.gapIn);
     humidity.value = String(s.humidityPct);
     elevation.value = String(s.elevationFt);
-    gapOut.textContent = `${s.gapIn} in`;
+    gapOut.textContent = formatGap(s.gapIn);
     humidityOut.textContent = `${s.humidityPct}%`;
-    elevationOut.textContent = `${s.elevationFt.toLocaleString('en-US')} ft`;
-    gap.setAttribute('aria-valuetext', `${s.gapIn} inches`);
+    elevationOut.textContent = formatElevation(s.elevationFt);
+    gap.setAttribute('aria-valuetext', spokenGap(s.gapIn));
     humidity.setAttribute('aria-valuetext', `${s.humidityPct} percent`);
-    elevation.setAttribute('aria-valuetext', `${s.elevationFt} feet`);
+    elevation.setAttribute('aria-valuetext', spokenElevation(s.elevationFt));
 
     aimButton.disabled = !target;
     pauseButton.disabled = !target;
@@ -194,7 +206,7 @@ export function createPlayView({
     dropButton.disabled = isGust && !target;
     if (!target) announce(noWindMessage(s));
     else announce(isGust && scores.isEmpty() ? GUST_HINT : '');
-    if (conditionsChanged) updateSuggestion();
+    if (relabel) updateSuggestion();
     scene.render(shownInScene());
     sceneSvg.setAttribute(
       'aria-label',
@@ -296,24 +308,7 @@ export function createPlayView({
   elevation.addEventListener('input', () => {
     update({ elevationFt: elevation.valueAsNumber });
   });
-  copyLink.addEventListener('click', () => {
-    writeUrl();
-    const show = (text: string) => {
-      copyLink.textContent = text;
-      clearTimeout(copyTimer);
-      copyTimer = window.setTimeout(() => {
-        copyLink.textContent = 'Copy link';
-      }, 2000);
-    };
-    navigator.clipboard.writeText(location.href).then(
-      () => {
-        show('Copied');
-      },
-      () => {
-        show('Copy it from the address bar');
-      },
-    );
-  });
+  setUpShareButton(byId('share', HTMLButtonElement), writeUrl);
   showPause();
   return {
     show(s) {

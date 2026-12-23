@@ -20,8 +20,15 @@ import {
   type Conditions,
   type Scenario,
 } from '../src/state/scenario.ts';
+import { currentUnits, formatElevation, formatGap, savedUnits, setUnits } from '../src/ui/units.ts';
 import { decodeHash, encodeHash, ROUTES, routeOf } from '../src/state/url.ts';
-import { describeOutcome, formatWind, formatWindow, noWindMessage } from '../src/ui/copy.ts';
+import {
+  averageWindNote,
+  describeOutcome,
+  formatWind,
+  formatWindow,
+  noWindMessage,
+} from '../src/ui/copy.ts';
 import { seededRandom } from './helpers.ts';
 
 const DEFAULT_SCENARIO: Scenario = {
@@ -221,5 +228,47 @@ describe('copy', () => {
     expect(formatWind(3.110787)).toBe('about 3.1 mph');
     expect(formatWindow({ floor: 1, loMph: 3.11, hiMph: 3.112 })).toBe('about 3.1');
     expect(formatWindow({ floor: 3, loMph: 23.193, hiMph: 44.62 })).toBe('23.2 to 44.6');
+  });
+  it('shows metric without changing the scenario', () => {
+    setUnits('metric');
+    try {
+      expect(formatWind(17.1)).toBe('27.5 km/h');
+      expect(formatWind(3.110787)).toBe('about 5.0 km/h');
+      expect(averageWindNote(17.1)).toBe('Wind averaged 27.5 km/h on the way down.');
+      expect(formatGap(24)).toBe('61 cm');
+      expect(formatElevation(5280)).toBe('1,609 m');
+      // A slider step reads as inside the printed range exactly when it is inside the real one.
+      const w = { floor: 2, loMph: 15.27, hiMph: 19.04 };
+      const [lo = NaN, hi = NaN] = formatWindow(w).split(' to ').map(Number);
+      for (let i = 0; i <= 500; i++) {
+        const shown = Number.parseFloat(formatWind(i / 10));
+        expect(shown >= lo && shown <= hi).toBe(i / 10 >= w.loMph && i / 10 <= w.hiMph);
+      }
+      expect(
+        encodeHash({ ...DEFAULT_CONDITIONS, mode: 'steady', windMph: 17.1, seed: 1 }),
+      ).toContain('g=24&h=50&e=0&w=17.1');
+    } finally {
+      setUnits('us');
+    }
+    expect(formatGap(24)).toBe('24 in');
+    expect(formatElevation(5280)).toBe('5,280 ft');
+  });
+  it('remembers units, and survives blocked or odd storage', () => {
+    const saved = new Map<string, string>();
+    const store = {
+      getItem: (k: string) => saved.get(k) ?? null,
+      setItem: (k: string, v: string) => void saved.set(k, v),
+    };
+    const blocked = () => {
+      throw new Error('blocked');
+    };
+    expect(savedUnits(() => store)).toBe('us');
+    setUnits('metric', () => store);
+    expect(savedUnits(() => store)).toBe('metric');
+    for (const k of saved.keys()) saved.set(k, 'furlongs');
+    expect(savedUnits(() => store)).toBe('us');
+    expect(savedUnits(blocked)).toBe('us');
+    setUnits('us', blocked);
+    expect(currentUnits()).toBe('us');
   });
 });

@@ -8,7 +8,37 @@ const MAX_HZ = 4;
 
 /** How fast gusts lose their shape on the way over. From a lidar fit; 3 is a pessimistic bound. */
 export const DEFAULT_GUST_DECAY = 0.83;
+export const CHOPPY_GUST_DECAY = 3;
 export const PLAY_COMPONENTS = 50;
+
+export const travelTimeS = (meanMps: number): number => METER_DISTANCE_M / meanMps;
+
+/** One cosine of the meter signal. */
+export interface Tone {
+  hz: number;
+  omega: number;
+  amp: number;
+}
+
+/** Kaimal spectrum cut into log-spaced tones. */
+export function gustTones(meanMps: number, components: number): Tone[] {
+  const sigma = TURBULENCE_INTENSITY * meanMps;
+  const dLnF = Math.log(MAX_HZ / MIN_HZ) / components;
+  return Array.from({ length: components }, (_, k) => {
+    const hz = MIN_HZ * Math.exp((k + 0.5) * dLnF);
+    const n = (hz * LENGTH_SCALE_M) / meanMps;
+    const amp = Math.sqrt(((2 * sigma ** 2 * 4 * n) / (1 + 6 * n) ** (5 / 3)) * dLnF);
+    return { hz, omega: 2 * Math.PI * hz, amp };
+  });
+}
+
+/** `c_k`: how much of a gust at this frequency is left when it reaches the building. */
+export const survival = (hz: number, meanMps: number, gustDecay: number): number =>
+  Math.sqrt(Math.exp((-gustDecay * hz * METER_DISTANCE_M) / meanMps));
+
+/** Shrinks a tone the way a running average `spanS` long does. */
+export const averagingFactor = (hz: number, spanS: number): number =>
+  Math.sin(Math.PI * hz * spanS) / (Math.PI * hz * spanS);
 
 /** Seeded random numbers from 0 up to 1 (mulberry32). The same seed always gives the same list. */
 export function createRandom(seed: number): () => number {
@@ -65,18 +95,11 @@ export function createWind({
   if (!(meanMps > 0) || !Number.isFinite(meanMps)) {
     throw new RangeError('meanMps must be positive and finite');
   }
-  const travelS = METER_DISTANCE_M / meanMps;
-  const sigma = TURBULENCE_INTENSITY * meanMps;
-  const dLnF = Math.log(MAX_HZ / MIN_HZ) / components;
-
+  const travelS = travelTimeS(meanMps);
   const parts: Component[] = [];
   let variance = 0;
-  for (let k = 0; k < components; k++) {
-    const hz = MIN_HZ * Math.exp((k + 0.5) * dLnF);
-    const n = (hz * LENGTH_SCALE_M) / meanMps;
-    const amp = Math.sqrt(((2 * sigma ** 2 * 4 * n) / (1 + 6 * n) ** (5 / 3)) * dLnF);
-    const survives = Math.sqrt(Math.exp((-gustDecay * hz * METER_DISTANCE_M) / meanMps));
-    const omega = 2 * Math.PI * hz;
+  for (const { hz, omega, amp } of gustTones(meanMps, components)) {
+    const survives = survival(hz, meanMps, gustDecay);
     const meterPhase = 2 * Math.PI * random();
     const freshPhase = 2 * Math.PI * random();
     variance += amp ** 2 / 2;
@@ -84,7 +107,7 @@ export function createWind({
       omega,
       meterPhase,
       meterAmp: amp,
-      readingAmp: (amp * Math.sin(Math.PI * hz)) / (Math.PI * hz),
+      readingAmp: amp * averagingFactor(hz, 1),
       arrivingAmp: amp * survives,
       arrivingPhase: meterPhase - omega * travelS,
       freshAmp: amp * Math.sqrt(1 - survives ** 2),

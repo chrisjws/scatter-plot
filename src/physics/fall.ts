@@ -34,11 +34,14 @@ export type WindFn = (tS: number) => number;
 
 const PATH_INTERVAL_S = 0.008;
 
-/** Drops the log and follows it until it stops (PHYSICS.md section 5). */
+/**
+ * Drops the log and follows it until it stops (PHYSICS.md section 5).
+ * Without `recordPath`, the path holds only its two ends.
+ */
 export function fall(
   scenario: FallScenario,
   windFn: WindFn,
-  { dtS = GUST_DT_S }: { dtS?: number } = {},
+  { dtS = GUST_DT_S, recordPath = true }: { dtS?: number; recordPath?: boolean } = {},
 ): FallResult {
   const { orientation, gapM, floors, airDensityKgM3 } = scenario;
   if (!Number.isInteger(floors) || floors < 1) {
@@ -61,6 +64,9 @@ export function fall(
   let level = 0;
   let passedRailTop = true;
   let inside = false;
+  /** Nothing can happen above this depth, unless the log drifts into the rail face beside it. */
+  let boundaryM = floorDepthM(0) + extraM;
+  let besideRail = true;
 
   for (let i = 0; ; i++) {
     const windMps = windFn(i * dtS);
@@ -71,6 +77,12 @@ export function fall(
     step(s, windMps, orientation, drag, dtS);
     const x1 = s.xM;
     const y1 = s.yM;
+
+    const recordStep = recordPath && (i + 1) % samplesEvery === 0;
+    if (y1 < boundaryM && !(besideRail && x1 > touchM)) {
+      if (recordStep) path.push({ tS: (i + 1) * dtS, xM: x1, yM: y1 });
+      continue;
+    }
 
     /** Ends the fall `part` of the way through this step. */
     const finish = (outcome: Outcome, part: number): FallResult => {
@@ -119,6 +131,10 @@ export function fall(
       passedRailTop = false;
     }
 
-    if ((i + 1) % samplesEvery === 0) path.push({ tS: (i + 1) * dtS, xM: x1, yM: y1 });
+    besideRail = !inside && level < floors && passedRailTop;
+    if (inside) boundaryM = floorDepthM(level);
+    else if (level >= floors) boundaryM = groundDepthM(floors);
+    else boundaryM = passedRailTop ? floorDepthM(level) + extraM : railTopDepthM(level);
+    if (recordStep) path.push({ tS: (i + 1) * dtS, xM: x1, yM: y1 });
   }
 }

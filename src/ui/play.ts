@@ -12,6 +12,7 @@ import {
   type FloorWindow,
 } from '../state/model.ts';
 import {
+  DEFAULT_CONDITIONS,
   MAX_SEED,
   maxWindMph,
   MODES,
@@ -22,7 +23,6 @@ import {
 } from '../state/scenario.ts';
 import { MPS_PER_MPH, ORIENTATIONS, type GustyWind } from '../physics/index.ts';
 import { openScoreBook } from '../state/score.ts';
-import { decodeHash, encodeHash } from '../state/url.ts';
 import {
   averageWindNote,
   describeOutcome,
@@ -37,16 +37,29 @@ import { createMeter } from './meter.ts';
 import { renderStrip } from './strip.ts';
 import { startWindClock } from './wind-clock.ts';
 
-const URL_DELAY_MS = 300;
 const SUGGEST_DELAY_MS = 150;
 
 const newSeed = (): number => 1 + Math.floor(Math.random() * MAX_SEED);
 
-export function startPlay(): void {
+export interface PlayView {
+  show: (s: Scenario) => void;
+  /** Stops the wind and any drop while another page is open. */
+  hide: () => void;
+}
+
+export function createPlayView({
+  onScenario,
+  writeUrl,
+}: {
+  onScenario: (s: Scenario) => void;
+  writeUrl: () => void;
+}): PlayView {
   const sceneSvg = byId('scene', SVGSVGElement);
   const scene = createScene(sceneSvg);
 
-  const targetButtons = [...document.querySelectorAll<HTMLButtonElement>('#targets button')];
+  const targetButtons = [
+    ...document.querySelectorAll<HTMLButtonElement>('#view-play .targets button'),
+  ];
   const modeButtons = [...document.querySelectorAll<HTMLButtonElement>('#modes button')];
   const steadyPanel = byId('steady-panel', HTMLElement);
   const gustPanel = byId('gust-panel', HTMLElement);
@@ -77,24 +90,17 @@ export function startPlay(): void {
   const meter = createMeter();
   const clock = startWindClock(reducedMotion.matches, meter.draw);
 
-  let scenario: Scenario = decodeHash(location.hash, newSeed());
+  let scenario: Scenario = normalizeScenario({ ...DEFAULT_CONDITIONS, windMph: 0 });
   let gusts: GustyWind | null = null;
   let gustsKey = '';
   let windows: FloorWindow[] = [];
   let windowsFor = '';
   let dropping = false;
-  let urlTimer = 0;
   let suggestTimer = 0;
   let copyTimer = 0;
 
   function announce(text: string): void {
     if (result.textContent !== text) result.textContent = text;
-  }
-
-  function writeUrl(): void {
-    clearTimeout(urlTimer);
-    const hash = encodeHash(scenario);
-    if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
   function showScore(): void {
@@ -199,8 +205,7 @@ export function startPlay(): void {
   function update(change: Partial<Scenario>): void {
     scenario = normalizeScenario({ ...scenario, ...change });
     render();
-    clearTimeout(urlTimer);
-    urlTimer = window.setTimeout(writeUrl, URL_DELAY_MS);
+    onScenario(scenario);
   }
 
   /** Applies a change, then picks a wind that works for the target if there is one. */
@@ -309,12 +314,15 @@ export function startPlay(): void {
       },
     );
   });
-  window.addEventListener('hashchange', () => {
-    clearTimeout(urlTimer);
-    scenario = decodeHash(location.hash, scenario.seed);
-    render();
-  });
-
   showPause();
-  render();
+  return {
+    show(s) {
+      scenario = s;
+      render();
+    },
+    hide() {
+      if (dropping) render();
+      clock.held = true;
+    },
+  };
 }

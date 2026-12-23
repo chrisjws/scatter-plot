@@ -79,7 +79,7 @@ ul {
 }
 
 /* One screen on a phone: the scene takes whatever height the controls leave. */
-main {
+.play {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(300px, 1fr) auto;
@@ -93,10 +93,37 @@ main {
 
 header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 10px;
-  margin-bottom: 6px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+nav {
+  display: flex;
+  flex: none;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+nav a:last-child {
+  padding-right: 0;
+}
+
+/* The page you are on needs no link to itself. */
+nav a[aria-current] {
+  display: none;
+}
+
+h1:focus {
+  outline: none;
 }
 
 h1 {
@@ -105,7 +132,7 @@ h1 {
 
 header p {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 
 button,
@@ -146,13 +173,13 @@ button:disabled {
   outline-offset: 2px;
 }
 
-#targets {
+.targets {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
-#targets button {
+.targets button {
   padding: 0 4px;
 }
 
@@ -172,7 +199,7 @@ button:disabled {
 }
 
 #modes button[aria-pressed='true'],
-#targets button[aria-pressed='true'],
+.targets button[aria-pressed='true'],
 #drop {
   background: var(--ink);
   border-color: var(--ink);
@@ -507,8 +534,233 @@ summary {
   font-variant-numeric: tabular-nums;
 }
 
+/* Odds and math pages */
+.page {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 4px 14px 48px;
+}
+
+.page h1 {
+  font-size: 1.5rem;
+}
+
+.page h2 {
+  margin: 36px 0 8px;
+  font-size: 1.25rem;
+}
+
+.page h3 {
+  margin: 24px 0 6px;
+  font-size: 1.05rem;
+}
+
+.page section > p,
+.page li {
+  margin: 0 0 12px;
+  line-height: 1.55;
+}
+
+.page section > ul,
+.page section > ol {
+  margin: 0 0 12px;
+  padding-left: 1.4rem;
+}
+
+.page .targets {
+  margin: 12px 0 8px;
+}
+
+.page a {
+  color: var(--ink);
+  text-underline-offset: 2px;
+}
+
+.note,
+.page caption,
+.page figcaption,
+.page em {
+  color: var(--muted);
+}
+
+.page .note {
+  font-size: 0.85rem;
+}
+
+.page em {
+  font-size: 0.85em;
+}
+
+.page table {
+  width: 100%;
+  margin: 8px 0 16px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.page caption {
+  padding-bottom: 6px;
+  text-align: left;
+}
+
+.page th,
+.page td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--none);
+  text-align: left;
+  vertical-align: top;
+}
+
+.page td.none {
+  color: var(--muted);
+}
+
+.page td.current {
+  background: var(--button);
+  font-weight: 700;
+}
+
+#odds-progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  accent-color: var(--ink);
+}
+
+#odds-status {
+  min-height: 1.55em;
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+
+.page #odds-bars {
+  padding: 0;
+  list-style: none;
+}
+
+#odds-bars li {
+  margin-bottom: 20px;
+}
+
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.percent {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  position: relative;
+  height: 18px;
+  margin: 4px 0 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--button);
+}
+
+.track span {
+  position: absolute;
+  height: 100%;
+}
+
+.solid {
+  background: var(--meter);
+}
+
+/* Striped as well as paler, so the span does not rely on color alone. */
+.span {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--meter) 0 3px,
+    color-mix(in srgb, var(--meter) 35%, var(--bg)) 3px 7px
+  );
+}
+
+.range {
+  min-height: 1.4em;
+  font-size: 0.85rem;
+}
+
+.key {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.key span {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 2px 0 8px;
+  vertical-align: -2px;
+}
+
+.key span:first-child {
+  margin-left: 0;
+}
+
+.equation {
+  margin: 4px 0 16px;
+  padding: 6px 0;
+  overflow-x: auto;
+  font-size: 1.1rem;
+}
+
+.equation .katex-display {
+  margin: 0;
+}
+
+@media (max-width: 360px) {
+  .page table {
+    font-size: 0.72rem;
+  }
+
+  .page th,
+  .page td {
+    padding: 6px 3px;
+  }
+}
+
+.page figure {
+  max-width: 420px;
+  margin: 12px auto;
+}
+
+.page figure text {
+  fill: var(--ink);
+  font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+  font-size: 17px;
+}
+
+.page figcaption {
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.dim {
+  fill: none;
+  stroke: var(--meter);
+  stroke-width: 1.6;
+}
+
+.dim .guide {
+  stroke: var(--line);
+  stroke-dasharray: 2 4;
+}
+
+.qed {
+  color: var(--muted);
+  font-size: 0.8em;
+  letter-spacing: 0.05em;
+}
+
 @media (min-width: 900px) {
-  main {
+  .play {
     grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
     grid-template-rows: auto 1fr;
     column-gap: 40px;
@@ -538,7 +790,7 @@ summary {
     font-size: 1.6rem;
   }
 
-  header {
+  .play header {
     margin-bottom: 14px;
   }
 

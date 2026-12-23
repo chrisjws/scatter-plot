@@ -10,8 +10,17 @@ import {
   type Scenario,
 } from './scenario.ts';
 
+export const ROUTES = ['play', 'odds', 'math'] as const;
+export type Route = (typeof ROUTES)[number];
+
+/** `#/odds?...` and `#/math?...`. Anything else is the Play page. */
+export function routeOf(hash: string): Route {
+  const name = /^#\/([a-z]+)\/?(?:\?|$)/.exec(hash)?.[1];
+  return ROUTES.find((r) => r === name) ?? 'play';
+}
+
 /** Link for a scenario, for example `#/?t=2&mode=gust&o=vertical&g=24&h=50&e=0&w=17.1&seed=8231`. */
-export function encodeHash(s: Scenario): string {
+export function encodeHash(s: Scenario, route: Route = 'play'): string {
   const params = new URLSearchParams({
     t: String(s.target),
     mode: s.mode,
@@ -22,7 +31,7 @@ export function encodeHash(s: Scenario): string {
     w: String(s.windMph),
     seed: String(s.seed),
   });
-  return `#/?${params.toString()}`;
+  return `#/${route === 'play' ? '' : route}?${params.toString()}`;
 }
 
 const PLAIN_NUMBER = /^-?\d+(\.\d+)?(e-?\d+)?$/i;

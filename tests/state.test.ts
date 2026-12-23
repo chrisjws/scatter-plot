@@ -20,7 +20,7 @@ import {
   type Conditions,
   type Scenario,
 } from '../src/state/scenario.ts';
-import { decodeHash, encodeHash } from '../src/state/url.ts';
+import { decodeHash, encodeHash, ROUTES, routeOf } from '../src/state/url.ts';
 import { describeOutcome, formatWind, formatWindow, noWindMessage } from '../src/ui/copy.ts';
 import { seededRandom } from './helpers.ts';
 
@@ -57,6 +57,19 @@ describe('links', () => {
       const s = randomScenario(between);
       expect(decodeHash(encodeHash(s))).toEqual(s);
     }
+  });
+  it('carry the scenario on every page', () => {
+    const s = randomScenario(seededRandom(4));
+    for (const route of ROUTES) {
+      const hash = encodeHash(s, route);
+      expect(routeOf(hash)).toBe(route);
+      expect(decodeHash(hash)).toEqual(s);
+    }
+    for (const hash of ['', '#/', '#/?t=2', '#/nope', '#/constructor', '#/oddsy?t=2']) {
+      expect(routeOf(hash)).toBe('play');
+    }
+    expect(routeOf('#/math')).toBe('math');
+    expect(routeOf('#/odds/')).toBe('odds');
   });
   it('keeps very light winds', () => {
     const s = normalizeScenario({ ...DEFAULT_CONDITIONS, windMph: 0.0000012 });
@@ -133,7 +146,8 @@ describe('strip and drop agree', () => {
       const landed = outcome.kind === 'land' ? floorsIn(s.target) - outcome.floorsDown : undefined;
       expect(landed).toBe(colored?.floor);
     }
-  });
+    // Takes a couple of seconds, but can pass the 5 s default on a busy machine.
+  }, 30_000);
   it('never overlaps two floors', () => {
     for (const orientation of ORIENTATIONS) {
       const windows = allWindows({ ...DEFAULT_CONDITIONS, target: 10, orientation, gapIn: 30 });

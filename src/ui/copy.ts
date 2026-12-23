@@ -1,4 +1,4 @@
-import type { Outcome } from '../physics/index.ts';
+import type { Orientation, Outcome } from '../physics/index.ts';
 import type { FloorWindow } from '../state/model.ts';
 import { floorsIn, targetFloor, type Conditions } from '../state/scenario.ts';
 
@@ -61,3 +61,21 @@ export function formatWindow(w: FloorWindow): string {
     ? `${lo.toFixed(1)} to ${hi.toFixed(1)}`
     : `about ${((w.loMph + w.hiMph) / 2).toFixed(1)}`;
 }
+
+const LOG_NAMES: Readonly<Record<Orientation, string>> = {
+  sideways: 'sideways log',
+  vertical: 'vertical log',
+  tumbling: 'tumbling log',
+  pointing: 'log pointing at the building',
+};
+export const describeLog = (orientation: Orientation): string => LOG_NAMES[orientation];
+
+/** Whole percents, without pretending a rare event never happens. */
+export function formatPercent(share: number): string {
+  if (share > 0 && share < 0.01) return 'under 1%';
+  if (share < 1 && share > 0.99) return 'over 99%';
+  return `${Math.round(share * 100)}%`;
+}
+
+/** 95% margin of error in whole points, rounded up, at the worst case of 50%. */
+export const marginPoints = (trials: number): number => Math.ceil(98 / Math.sqrt(trials));

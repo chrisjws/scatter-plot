@@ -114,7 +114,7 @@ test.describe('results, with reduced motion', () => {
   test('pointing extends the slider to 120 mph', async ({ page }) => {
     await open(page);
     await page.getByText('Conditions', { exact: true }).click();
-    await page.getByLabel('Log', { exact: true }).selectOption('pointing');
+    await page.locator('#orientation').selectOption('pointing');
     await expect(page.locator('#wind')).toHaveAttribute('max', '120');
     await page.getByRole('button', { name: 'Aim for me' }).click();
     await drop(page).click();

@@ -11,6 +11,8 @@ import {
   type FallResult,
   type GustyWind,
 } from '../physics/index.ts';
+import type { OddsQuery } from '../physics/odds.ts';
+import { CHOPPY_GUST_DECAY, DEFAULT_GUST_DECAY } from '../physics/wind.ts';
 import {
   floorsIn,
   LIMITS,
@@ -111,4 +113,25 @@ export function dropInGusts(c: Conditions, wind: GustyWind, clockS: number): Fal
     },
     (tS) => wind.buildingMps(clockS + tS),
   );
+}
+
+/** Fixed, so the same scenario always shows the same odds. */
+const ODDS_SEED = 1;
+
+/** What to simulate for the odds page, or null if the target cannot be hit. */
+export function oddsQueryFor(c: Conditions): OddsQuery | null {
+  const w = windowForFloor(c, targetFloor(c.target));
+  if (!w) return null;
+  return {
+    scenario: {
+      orientation: c.orientation,
+      gapM: c.gapIn * M_PER_IN,
+      floors: floorsIn(c.target),
+      airDensityKgM3: densityFor(c),
+    },
+    floorsDown: floorsIn(c.target) - targetFloor(c.target),
+    meanMps: meanGustMph(w) * MPS_PER_MPH,
+    gustDecays: [DEFAULT_GUST_DECAY, CHOPPY_GUST_DECAY],
+    seed: ODDS_SEED,
+  };
 }

@@ -1,5 +1,5 @@
 export { airDensity } from './air.ts';
-export { M_PER_FT, M_PER_IN, MPS_PER_MPH, WINDOW_DT_S } from './constants.ts';
+export { LOG, M_PER_FT, M_PER_IN, MPS_PER_MPH, WINDOW_DT_S } from './constants.ts';
 export {
   fall,
   type FallResult,

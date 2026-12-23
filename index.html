@@ -6,14 +6,78 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Drop a log off a balcony. Let the wind do the rest." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/fonts/patrick-hand-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <title>Balcony Drop</title>
   </head>
   <body>
     <main>
-      <h1>Balcony Drop</h1>
-      <p>You are on the 4th floor. The log is 3 inches past the edge.</p>
-      <p id="window"></p>
-      <p>The full simulator is on its way down.</p>
+      <section class="controls" aria-label="Aim and drop">
+        <header>
+          <h1>Balcony Drop</h1>
+          <p>You supply the log. The wind handles delivery.</p>
+        </header>
+        <div id="targets" role="group" aria-label="Target floor">
+          <button type="button" value="3">3rd</button>
+          <button type="button" value="2">2nd</button>
+          <button type="button" value="1">1st</button>
+          <button type="button" value="10">10 floors</button>
+        </div>
+        <div class="wind-row">
+          <label for="wind">Steady wind</label>
+          <output id="wind-out" for="wind"></output>
+        </div>
+        <input type="range" id="wind" min="0" max="50" step="0.1" />
+        <div id="strip-bar" aria-hidden="true"></div>
+        <ul id="strip-key" aria-label="Winds that land on each floor, in mph"></ul>
+        <div class="actions">
+          <button type="button" id="drop">Drop it</button>
+          <button type="button" id="aim">Aim for me</button>
+          <label class="check"><input type="checkbox" id="real-speed" /> Real speed</label>
+        </div>
+        <div class="outcome">
+          <p id="result" aria-live="polite" aria-atomic="true"></p>
+          <button type="button" id="suggest" hidden></button>
+        </div>
+      </section>
+      <section class="scene" aria-label="The drop">
+        <svg id="scene" viewBox="0 0 380 540" role="img"></svg>
+      </section>
+      <section class="more" aria-label="Conditions and sharing">
+        <details>
+          <summary>Conditions</summary>
+          <div class="field">
+            <label for="orientation">Log</label>
+            <select id="orientation">
+              <option value="sideways">Sideways (parallel to wall)</option>
+              <option value="vertical">Vertical</option>
+              <option value="tumbling">Tumbling</option>
+              <option value="pointing">Pointing at the building</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gap">Gap</label>
+            <input type="range" id="gap" min="3" max="30" step="1" />
+            <output id="gap-out" for="gap"></output>
+          </div>
+          <div class="field">
+            <label for="humidity">Humidity</label>
+            <input type="range" id="humidity" min="0" max="100" step="1" />
+            <output id="humidity-out" for="humidity"></output>
+          </div>
+          <div class="field">
+            <label for="elevation">Elevation</label>
+            <input type="range" id="elevation" min="0" max="10000" step="10" />
+            <output id="elevation-out" for="elevation"></output>
+          </div>
+        </details>
+        <button type="button" id="copy-link">Copy link</button>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

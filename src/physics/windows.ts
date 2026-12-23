@@ -20,8 +20,9 @@ export interface WindWindow {
   reachable: boolean;
 }
 
-/** Halving a bracket this many times takes it below any meaningful wind speed difference. */
-const BISECTIONS = 40;
+/** A drift error this small is far below any meaningful wind speed difference. */
+const DRIFT_TOLERANCE_M = 1e-9;
+const MAX_GUESSES = 100;
 
 /** Range of steady winds that land the log on the target (PHYSICS.md section 6). */
 export function findWindow(query: WindowQuery, dtS: number = WINDOW_DT_S): WindWindow {
@@ -35,20 +36,41 @@ export function findWindow(query: WindowQuery, dtS: number = WINDOW_DT_S): WindW
   const { needM, limM, extraM } = CLEARANCE[orientation];
   const drag = dragConstants(airDensityKgM3);
 
+  /**
+   * Bracketed root find. Same answer as the bisection in PHYSICS.md section 6, but it aims each
+   * guess with a straight line between the bracket ends (Illinois method), so it needs several
+   * times fewer falls. Drift strictly increases with wind, so there is exactly one root.
+   */
   const windForDrift = (heightM: number, targetM: number): number => {
-    const drift = (windMps: number) => driftAt(windMps, heightM, orientation, drag, dtS);
+    const excess = (windMps: number) => driftAt(windMps, heightM, orientation, drag, dtS) - targetM;
     let below = 0;
+    let belowExcess = -targetM;
     let above = 32;
-    while (drift(above) < targetM) {
+    let aboveExcess = excess(above);
+    while (aboveExcess < 0) {
       below = above;
+      belowExcess = aboveExcess;
       above *= 2;
+      aboveExcess = excess(above);
     }
-    for (let i = 0; i < BISECTIONS; i++) {
-      const mid = (below + above) / 2;
-      if (drift(mid) < targetM) below = mid;
-      else above = mid;
+    let lastSide = 0;
+    for (let i = 0; i < MAX_GUESSES; i++) {
+      const guess = (below * aboveExcess - above * belowExcess) / (aboveExcess - belowExcess);
+      const e = excess(guess);
+      if (Math.abs(e) < DRIFT_TOLERANCE_M) return guess;
+      if (e < 0) {
+        below = guess;
+        belowExcess = e;
+        if (lastSide === -1) aboveExcess /= 2;
+        lastSide = -1;
+      } else {
+        above = guess;
+        aboveExcess = e;
+        if (lastSide === 1) belowExcess /= 2;
+        lastSide = 1;
+      }
     }
-    return above;
+    throw new Error('Window solver did not converge');
   };
 
   const loMps = windForDrift(railTopDepthM(floorsDown), gapM + needM);

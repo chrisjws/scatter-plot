@@ -1,5 +1,5 @@
 export { airDensity } from './air.ts';
-export { M_PER_FT, M_PER_IN, MPS_PER_MPH } from './constants.ts';
+export { M_PER_FT, M_PER_IN, MPS_PER_MPH, WINDOW_DT_S } from './constants.ts';
 export {
   fall,
   type FallResult,
@@ -9,5 +9,11 @@ export {
   type WindFn,
 } from './fall.ts';
 export { driftAt } from './integrate.ts';
-export { dragConstants, ORIENTATIONS, type DragConstants, type Orientation } from './log.ts';
+export {
+  CLEARANCE,
+  dragConstants,
+  ORIENTATIONS,
+  type DragConstants,
+  type Orientation,
+} from './log.ts';
 export { findWindow, type WindowQuery, type WindWindow } from './windows.ts';

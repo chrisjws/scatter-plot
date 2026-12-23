@@ -1,0 +1,49 @@
+import type { Outcome } from '../physics/index.ts';
+import type { FloorWindow } from '../state/model.ts';
+import { floorsIn, targetFloor, type Conditions } from '../state/scenario.ts';
+
+export function ordinal(n: number): string {
+  return `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`;
+}
+
+export interface Verdict {
+  result: string;
+  /** The one neighbor who reacts, if any. */
+  speech: { floor: number; text: string } | null;
+}
+
+export function describeOutcome(c: Conditions, outcome: Outcome): Verdict {
+  if (outcome.kind === 'ground') return { result: 'Sidewalk.', speech: null };
+  const floor = floorsIn(c.target) - outcome.floorsDown;
+  if (outcome.kind === 'rail') {
+    return outcome.floorsDown === 0
+      ? { result: 'Own goal: your own rail.', speech: null }
+      : {
+          result: `Hit the ${ordinal(floor)} floor rail.`,
+          speech: { floor, text: '...what was that?' },
+        };
+  }
+  const hit = floor === targetFloor(c.target);
+  return {
+    result: `${hit ? 'Hit!' : 'Wrong neighbor:'} ${ordinal(floor)} floor.`,
+    speech: { floor, text: hit && c.target === 10 ? 'Destiny.' : 'HEY!' },
+  };
+}
+
+export const noWindMessage = (c: Conditions): string =>
+  `No steady wind can reach the ${ordinal(targetFloor(c.target))} floor with this log and gap.`;
+
+/** Shows winds to 0.1 mph, and says "about" when the real value is finer than that. */
+export function formatWind(mph: number): string {
+  const text = mph.toFixed(1);
+  return Number(text) === mph ? `${text} mph` : `about ${text} mph`;
+}
+
+/** Window ends rounded inward, so every wind in the printed range really works. */
+export function formatWindow(w: FloorWindow): string {
+  const lo = Math.ceil(w.loMph * 10) / 10;
+  const hi = Math.floor(w.hiMph * 10) / 10;
+  return lo < hi
+    ? `${lo.toFixed(1)} to ${hi.toFixed(1)}`
+    : `about ${((w.loMph + w.hiMph) / 2).toFixed(1)}`;
+}

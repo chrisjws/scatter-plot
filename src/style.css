@@ -1,16 +1,478 @@
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url('/fonts/patrick-hand-latin.woff2') format('woff2');
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
+  --bg: #ffffff;
+  --ink: #1a1a1a;
+  --muted: #595959;
+  --line: #767676;
+  --button: #f1f1f1;
+  --none: #cfcfcf;
+  --log: #99663a;
+  --floor-1: #ee7fac;
+  --floor-2: #008a17;
+  --floor-3: #6a4ce2;
+  --floor-4: #84b9f3;
+  --floor-5: #519ced;
+  --floor-6: #338ced;
+  --floor-7: #2370cd;
+  --floor-8: #1757ac;
+  --floor-9: #0e3d7e;
+  --thumb: 28px;
+
   font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  line-height: 1.35;
+  background: var(--bg);
+  color: var(--ink);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #191919;
+    --ink: #efefef;
+    --muted: #b0b0b0;
+    --line: #8c8c8c;
+    --button: #2c2c2c;
+    --none: #4a4a4a;
+    --log: #b98252;
+    --floor-1: #e24d8b;
+    --floor-2: #0aac23;
+    --floor-3: #9887ef;
+    --floor-4: #cce3fd;
+    --floor-5: #9dc8f7;
+    --floor-6: #6aabf1;
+    --floor-7: #338ced;
+    --floor-8: #2370cd;
+    --floor-9: #1757ac;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+/* One screen on a phone: the scene takes whatever height the controls leave. */
 main {
-  max-width: 34rem;
-  margin: 15vh auto 0;
-  padding: 0 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(300px, 1fr) auto;
+  gap: 4px;
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 8px 14px;
 }
 
-#window {
-  font-size: 1.25rem;
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-size: 1.15rem;
+}
+
+header p {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+button,
+select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--button);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+/* Safari ignores min-height on native selects, so draw the arrow here instead. */
+select {
+  appearance: none;
+  width: 100%;
+  padding-right: 32px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--ink) 50%);
+  background-position:
+    right 17px center,
+    right 11px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#targets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#targets button {
+  padding: 0 4px;
+}
+
+#targets button[aria-pressed='true'],
+#drop {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
   font-weight: 600;
+}
+
+#drop {
+  padding: 0 24px;
+}
+
+.wind-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+#wind-out {
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='range'] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((4px - var(--thumb)) / 2);
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Inset by half a thumb so each wind on the strip sits under the thumb's center. */
+#strip-bar {
+  position: relative;
+  height: 8px;
+  margin: 8px calc(var(--thumb) / 2) 6px;
+  background: var(--none);
+}
+
+/* The label sits just above its segment. */
+.segment {
+  position: absolute;
+  height: 100%;
+  min-width: 2px;
+  background: var(--floor);
+}
+
+.segment span {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  font-size: 0.75rem;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+#strip-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+#strip-key .target {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  background: var(--floor, var(--none));
+}
+
+[data-floor='1'] {
+  --floor: var(--floor-1);
+}
+[data-floor='2'] {
+  --floor: var(--floor-2);
+}
+[data-floor='3'] {
+  --floor: var(--floor-3);
+}
+[data-floor='4'] {
+  --floor: var(--floor-4);
+}
+[data-floor='5'] {
+  --floor: var(--floor-5);
+}
+[data-floor='6'] {
+  --floor: var(--floor-6);
+}
+[data-floor='7'] {
+  --floor: var(--floor-7);
+}
+[data-floor='8'] {
+  --floor: var(--floor-8);
+}
+[data-floor='9'] {
+  --floor: var(--floor-9);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.outcome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+#result {
+  flex: 1;
+  font-weight: 600;
+}
+
+#suggest {
+  flex: none;
+}
+
+.scene {
+  position: relative;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#scene text {
+  fill: var(--ink);
+  font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+  font-size: 15px;
+}
+
+#scene .caption {
+  font-size: 18px;
+}
+
+#scene .note {
+  font-size: 14px;
+  fill: var(--muted);
+}
+
+#scene .speech {
+  font-size: 19px;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ink text {
+  stroke: none;
+}
+
+.plank {
+  stroke-width: 4;
+}
+
+.wind {
+  stroke: var(--line);
+  stroke-width: 1.6;
+}
+
+.trail {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-dasharray: 3 5;
+}
+
+.log {
+  fill: var(--log);
+}
+
+.more {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+details {
+  flex: 1;
+  min-width: 0;
+}
+
+summary {
+  min-height: 44px;
+  padding: 11px 0;
+  cursor: pointer;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.field select {
+  grid-column: 2 / -1;
+}
+
+.field output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 900px) {
+  main {
+    grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 40px;
+    max-width: 1100px;
+    padding: 24px;
+  }
+
+  .scene {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    min-height: 480px;
+  }
+
+  #scene {
+    position: sticky;
+    top: 24px;
+    height: calc(100vh - 48px);
+    min-height: 480px;
+  }
+
+  .controls,
+  .more {
+    grid-column: 2;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  header {
+    margin-bottom: 14px;
+  }
+
+  header p {
+    font-size: 1rem;
+  }
+
+  .outcome {
+    min-height: 52px;
+    font-size: 1.15rem;
+  }
 }

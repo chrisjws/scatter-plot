@@ -8,30 +8,44 @@ export function ordinal(n: number): string {
 
 export interface Verdict {
   result: string;
+  /** Landed on the target. */
+  hit: boolean;
   /** The one neighbor who reacts, if any. */
   speech: { floor: number; text: string } | null;
 }
 
 export function describeOutcome(c: Conditions, outcome: Outcome): Verdict {
-  if (outcome.kind === 'ground') return { result: 'Sidewalk.', speech: null };
+  if (outcome.kind === 'ground') return { result: 'Sidewalk.', hit: false, speech: null };
   const floor = floorsIn(c.target) - outcome.floorsDown;
   if (outcome.kind === 'rail') {
     return outcome.floorsDown === 0
-      ? { result: 'Own goal: your own rail.', speech: null }
+      ? { result: 'Own goal: your own rail.', hit: false, speech: null }
       : {
           result: `Hit the ${ordinal(floor)} floor rail.`,
+          hit: false,
           speech: { floor, text: '...what was that?' },
         };
   }
   const hit = floor === targetFloor(c.target);
   return {
     result: `${hit ? 'Hit!' : 'Wrong neighbor:'} ${ordinal(floor)} floor.`,
+    hit,
     speech: { floor, text: hit && c.target === 10 ? 'Destiny.' : 'HEY!' },
   };
 }
 
 export const noWindMessage = (c: Conditions): string =>
   `No steady wind can reach the ${ordinal(targetFloor(c.target))} floor with this log and gap.`;
+
+export const GUST_HINT = 'Drop when the blue line is in the green band at the orange marker.';
+
+export const averageWindNote = (mph: number): string =>
+  `Wind averaged ${mph.toFixed(1)} mph on the way down.`;
+
+export function travelLabel(travelS: number): string {
+  const text = `Gusts take ${Math.round(travelS)} s to get here`;
+  return travelS > 30 ? `${text}. Get comfortable.` : text;
+}
 
 /** Shows winds to 0.1 mph, and says "about" when the real value is finer than that. */
 export function formatWind(mph: number): string {

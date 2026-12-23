@@ -4,6 +4,9 @@ import { ORIENTATIONS, type Orientation } from '../physics/index.ts';
 export const TARGETS = [3, 2, 1, 10] as const;
 export type Target = (typeof TARGETS)[number];
 
+export const MODES = ['steady', 'gust'] as const;
+export type Mode = (typeof MODES)[number];
+
 /** Everything needed to reproduce a drop, in the units people see. */
 export interface Scenario {
   target: Target;
@@ -11,10 +14,17 @@ export interface Scenario {
   gapIn: number;
   humidityPct: number;
   elevationFt: number;
+  mode: Mode;
+  /** The slider's wind. Gusts use the middle of the target's window instead. */
   windMph: number;
+  /** Picks the gusts. The same seed always gives the same wind. */
+  seed: number;
 }
 
-export type Conditions = Omit<Scenario, 'windMph'>;
+export type Conditions = Omit<Scenario, 'mode' | 'windMph' | 'seed'>;
+export type SteadyDrop = Conditions & Pick<Scenario, 'windMph'>;
+
+export const MAX_SEED = 999_999;
 
 export const DEFAULT_CONDITIONS: Conditions = {
   target: 3,
@@ -56,9 +66,13 @@ export function normalizeConditions(c: Conditions): Conditions {
   };
 }
 
-export function normalizeScenario(s: Scenario): Scenario {
+export function normalizeScenario(
+  s: SteadyDrop & Partial<Pick<Scenario, 'mode' | 'seed'>>,
+): Scenario {
   return {
     ...normalizeConditions(s),
+    mode: s.mode === 'gust' ? 'gust' : 'steady',
+    seed: Math.round(clamp(s.seed ?? 1, 0, MAX_SEED)),
     windMph: roundWind(clamp(s.windMph, 0, maxWindMph(s.orientation))),
   };
 }

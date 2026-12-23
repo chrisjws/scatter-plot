@@ -11,7 +11,9 @@ import {
 import {
   DEFAULT_CONDITIONS,
   floorsIn,
+  MAX_SEED,
   maxWindMph,
+  MODES,
   normalizeScenario,
   targetFloor,
   TARGETS,
@@ -21,6 +23,13 @@ import {
 import { decodeHash, encodeHash } from '../src/state/url.ts';
 import { describeOutcome, formatWind, formatWindow, noWindMessage } from '../src/ui/copy.ts';
 import { seededRandom } from './helpers.ts';
+
+const DEFAULT_SCENARIO: Scenario = {
+  ...DEFAULT_CONDITIONS,
+  mode: 'steady',
+  windMph: 33.9,
+  seed: 1,
+};
 
 function randomScenario(between: (min: number, max: number) => number): Scenario {
   const pick = <T>(list: readonly T[]): T => {
@@ -36,6 +45,8 @@ function randomScenario(between: (min: number, max: number) => number): Scenario
     humidityPct: between(0, 100),
     elevationFt: between(0, 10000),
     windMph: between(0, maxWindMph(orientation)),
+    mode: pick(MODES),
+    seed: between(0, MAX_SEED),
   });
 }
 
@@ -51,18 +62,20 @@ describe('links', () => {
     const s = normalizeScenario({ ...DEFAULT_CONDITIONS, windMph: 0.0000012 });
     expect(decodeHash(encodeHash(s))).toEqual(s);
   });
-  it('reads the example in SPEC.md, ignoring keys for later phases', () => {
+  it('reads the example in SPEC.md, including gust mode and seed', () => {
     expect(decodeHash('#/?t=2&mode=gust&o=vertical&g=24&h=50&e=0&w=17.1&seed=8231')).toEqual({
       target: 2,
       orientation: 'vertical',
       gapIn: 24,
       humidityPct: 50,
       elevationFt: 0,
+      mode: 'gust',
       windMph: 17.1,
+      seed: 8231,
     });
   });
   it.each(['', '#', '#/', '#/?', '#/nowhere'])('uses defaults for %j', (hash) => {
-    expect(decodeHash(hash)).toEqual({ ...DEFAULT_CONDITIONS, windMph: 33.9 });
+    expect(decodeHash(hash)).toEqual(DEFAULT_SCENARIO);
   });
   it('clamps out-of-range values', () => {
     expect(decodeHash('#/?g=1e9&h=-5&e=99999&w=400')).toMatchObject({
@@ -71,18 +84,21 @@ describe('links', () => {
       elevationFt: 10000,
       windMph: 50,
     });
+    expect(decodeHash('#/?seed=1e12').seed).toBe(MAX_SEED);
+    expect(decodeHash('#/?seed=-4').seed).toBe(0);
+    expect(decodeHash('#/', 42).seed).toBe(42);
     expect(decodeHash('#/?o=pointing&w=400').windMph).toBe(120);
     expect(decodeHash('#/?g=-1&w=-3')).toMatchObject({ gapIn: 3, windMph: 0 });
   });
   it('falls back to defaults on malformed and hostile values', () => {
     const hostile = [
-      '#/?t=<img src=x onerror=alert(1)>&o=<script>&g=NaN&h=Infinity&e=0x10&w=1e999',
+      '#/?t=<img src=x onerror=alert(1)>&o=<script>&g=NaN&h=Infinity&e=0x10&w=1e999&mode=chaos&seed=x',
       '#/?t=4&o=__proto__&g=&h=&e=%20&w=12abc',
       '#/?t=2.5&o=constructor&g=%E0%A4%A&h=[]&e={}&w=null',
       `#/?g=${'x'.repeat(10000)}`,
     ];
     for (const hash of hostile) {
-      expect(decodeHash(hash)).toEqual({ ...DEFAULT_CONDITIONS, windMph: 33.9 });
+      expect(decodeHash(hash)).toEqual(DEFAULT_SCENARIO);
     }
   });
 });
@@ -154,23 +170,32 @@ describe('copy', () => {
     const ten: Conditions = { ...c, target: 10 };
     expect(describeOutcome(two, { kind: 'land', floorsDown: 2 })).toEqual({
       result: 'Hit! 2nd floor.',
+      hit: true,
       speech: { floor: 2, text: 'HEY!' },
     });
     expect(describeOutcome(two, { kind: 'land', floorsDown: 1 })).toEqual({
       result: 'Wrong neighbor: 3rd floor.',
+      hit: false,
       speech: { floor: 3, text: 'HEY!' },
     });
     expect(describeOutcome(c, { kind: 'rail', floorsDown: 2 })).toEqual({
       result: 'Hit the 2nd floor rail.',
+      hit: false,
       speech: { floor: 2, text: '...what was that?' },
     });
     expect(describeOutcome(c, { kind: 'rail', floorsDown: 0 })).toEqual({
       result: 'Own goal: your own rail.',
+      hit: false,
       speech: null,
     });
-    expect(describeOutcome(c, { kind: 'ground' })).toEqual({ result: 'Sidewalk.', speech: null });
+    expect(describeOutcome(c, { kind: 'ground' })).toEqual({
+      result: 'Sidewalk.',
+      hit: false,
+      speech: null,
+    });
     expect(describeOutcome(ten, { kind: 'land', floorsDown: 9 })).toEqual({
       result: 'Hit! 1st floor.',
+      hit: true,
       speech: { floor: 1, text: 'Destiny.' },
     });
     expect(noWindMessage(two)).toBe(

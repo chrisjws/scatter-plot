@@ -13,6 +13,9 @@
   --button: #f1f1f1;
   --none: #cfcfcf;
   --log: #99663a;
+  --meter: #257de0;
+  --arrival: #f47230;
+  --band: #b5e6dc;
   --floor-1: #ee7fac;
   --floor-2: #008a17;
   --floor-3: #6a4ce2;
@@ -39,6 +42,9 @@
     --button: #2c2c2c;
     --none: #4a4a4a;
     --log: #b98252;
+    --meter: #519ced;
+    --arrival: #f47230;
+    --band: #0b4f42;
     --floor-1: #e24d8b;
     --floor-2: #0aac23;
     --floor-3: #9887ef;
@@ -82,7 +88,7 @@ main {
   min-height: 100svh;
   max-width: 480px;
   margin: 0 auto;
-  padding: 8px 14px;
+  padding: 4px 14px;
 }
 
 header {
@@ -150,6 +156,22 @@ button:disabled {
   padding: 0 4px;
 }
 
+#modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 6px;
+}
+
+#modes button:first-child {
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+#modes button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+#modes button[aria-pressed='true'],
 #targets button[aria-pressed='true'],
 #drop {
   background: var(--ink);
@@ -166,11 +188,12 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-top: 6px;
+  margin-top: 2px;
   font-size: 0.9rem;
 }
 
-#wind-out {
+#wind-out,
+#reading {
   font-size: 1.1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -293,6 +316,47 @@ input[type='range']::-moz-range-thumb {
   --floor: var(--floor-9);
 }
 
+#meter {
+  display: block;
+  width: 100%;
+}
+
+#meter text {
+  fill: var(--muted);
+  font-size: 13px;
+}
+
+#meter-band {
+  fill: var(--band);
+}
+
+#meter-line {
+  fill: none;
+  stroke: var(--meter);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+#meter-marker {
+  stroke: var(--arrival);
+  stroke-width: 2.5;
+}
+
+#meter-dot {
+  fill: var(--arrival);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.gust-info {
+  display: flex;
+  justify-content: space-between;
+  min-height: 1.2em;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -321,6 +385,11 @@ input[type='range']::-moz-range-thumb {
   align-items: center;
   gap: 8px;
   min-height: 30px;
+}
+
+/* Gust results run to two lines. Hold the space so the scene does not jump. */
+#gust-panel:not([hidden]) ~ .outcome {
+  min-height: 44px;
 }
 
 #result {
@@ -400,13 +469,19 @@ input[type='range']::-moz-range-thumb {
 
 .more {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 8px;
 }
 
 details {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+/* Opened, the conditions take a full row and the other controls wrap below. */
+details[open] {
+  flex-basis: 100%;
 }
 
 summary {

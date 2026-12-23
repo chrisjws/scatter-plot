@@ -28,17 +28,48 @@
           <button type="button" value="1">1st</button>
           <button type="button" value="10">10 floors</button>
         </div>
-        <div class="wind-row">
-          <label for="wind">Steady wind</label>
-          <output id="wind-out" for="wind"></output>
+        <div id="modes" role="group" aria-label="Wind">
+          <button type="button" value="steady">Steady wind</button>
+          <button type="button" value="gust">Time the gust</button>
         </div>
-        <input type="range" id="wind" min="0" max="50" step="0.1" />
-        <div id="strip-bar" aria-hidden="true"></div>
-        <ul id="strip-key" aria-label="Winds that land on each floor, in mph"></ul>
+        <div id="steady-panel">
+          <div class="wind-row">
+            <label for="wind">Wind speed</label>
+            <output id="wind-out" for="wind"></output>
+          </div>
+          <input type="range" id="wind" min="0" max="50" step="0.1" />
+          <div id="strip-bar" aria-hidden="true"></div>
+          <ul id="strip-key" aria-label="Winds that land on each floor, in mph"></ul>
+        </div>
+        <div id="gust-panel" hidden>
+          <div class="wind-row">
+            <span>Meter, 100 yards upwind</span>
+            <span id="reading"></span>
+          </div>
+          <svg
+            id="meter"
+            viewBox="0 0 380 107"
+            role="img"
+            aria-label="Chart of recent wind at the meter, with a band for winds that land on the target and a marker for the wind reaching you now"
+          >
+            <rect id="meter-band" x="0" width="380" height="0" />
+            <polyline id="meter-line" />
+            <line id="meter-marker" x1="126.7" x2="126.7" y1="18" y2="94" />
+            <circle id="meter-dot" cx="126.7" cy="56" r="5" />
+            <text x="126.7" y="13" text-anchor="middle">Reaching you now</text>
+            <text x="378" y="13" text-anchor="end">At the meter now</text>
+            <text id="meter-travel" x="378" y="105" text-anchor="end"></text>
+          </svg>
+          <div class="gust-info">
+            <span id="gust-target"></span>
+            <span id="score"></span>
+          </div>
+        </div>
         <div class="actions">
           <button type="button" id="drop">Drop it</button>
           <button type="button" id="aim">Aim for me</button>
-          <label class="check"><input type="checkbox" id="real-speed" /> Real speed</label>
+          <button type="button" id="pause" hidden>Pause wind</button>
+          <button type="button" id="new-wind" hidden>New wind</button>
         </div>
         <div class="outcome">
           <p id="result" aria-live="polite" aria-atomic="true"></p>
@@ -76,6 +107,7 @@
             <output id="elevation-out" for="elevation"></output>
           </div>
         </details>
+        <label class="check"><input type="checkbox" id="real-speed" /> Real speed</label>
         <button type="button" id="copy-link">Copy link</button>
       </section>
     </main>

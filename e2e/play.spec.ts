@@ -125,11 +125,9 @@ test.describe('results, with reduced motion', () => {
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  for (const target of ['3', '10']) {
-    test(`target ${target}: Drop and the whole scene stay on screen during a drop`, async ({
-      page,
-    }) => {
-      await open(page, `#/?t=${target}`);
+  for (const query of ['t=3', 't=10', 't=2&mode=gust&seed=2', 't=10&mode=gust&seed=2']) {
+    test(`${query}: Drop and the whole scene stay on screen during a drop`, async ({ page }) => {
+      await open(page, `#/?${query}`);
       await drop(page).click();
       await expect(drop(page)).toHaveAttribute('aria-disabled', 'true');
       await expect(page.locator('.trail')).toHaveAttribute('points', /\d/);
@@ -145,17 +143,19 @@ test.describe('on a phone', () => {
     });
   }
 
-  test('touch targets are at least 44 px tall', async ({ page }) => {
-    await open(page, '#/?t=2&g=3');
-    await expect(page.locator('#suggest')).toBeVisible();
-    await page.getByText('Conditions', { exact: true }).click();
-    const small = await page
-      .locator('button, select, summary, input[type=range], label.check')
-      .evaluateAll((els) =>
-        els.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.outerHTML),
-      );
-    expect(small).toEqual([]);
-  });
+  for (const mode of ['steady', 'gust'])
+    test(`touch targets are at least 44 px tall, ${mode}`, async ({ page }) => {
+      await open(page, `#/?t=2&g=3&mode=${mode}`);
+      await expect(page.locator('#suggest')).toBeVisible();
+      await page.getByText('Conditions', { exact: true }).click();
+      const small = await page
+        .locator('button, select, summary, input[type=range], label.check')
+        .filter({ visible: true })
+        .evaluateAll((els) =>
+          els.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.outerHTML),
+        );
+      expect(small).toEqual([]);
+    });
 });
 
 test('the real speed toggle shortens the replay', async ({ page }) => {
@@ -178,6 +178,15 @@ test('the neighbor reacts before the log settles', async ({ page }) => {
   await expect(speech(page)).toHaveText('HEY!');
   expect(await result(page).textContent()).toBe('');
   await expect(result(page)).toHaveText('Hit! 3rd floor.');
+});
+
+test('a long line stays off the back wall', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '#/?t=2&w=21');
+  await drop(page).click();
+  await expect(speech(page)).toHaveText('...what was that?');
+  const left = await speech(page).evaluate((e) => (e as unknown as SVGTextElement).getBBox().x);
+  expect(left).toBeGreaterThan(42);
 });
 
 test('holding Enter drops once, and changing the wind cancels a drop', async ({ page }) => {
@@ -210,13 +219,19 @@ test('two columns on wide screens', async ({ page }) => {
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`no accessibility violations, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    for (const hash of ['#/', '#/?t=10', '#/?t=2&g=3']) {
+    for (const hash of [
+      '#/',
+      '#/?t=10',
+      '#/?t=2&g=3',
+      '#/?t=2&mode=gust',
+      '#/?t=2&g=3&mode=gust',
+    ]) {
       await open(page, hash);
-      if (hash === '#/?t=2&g=3') await expect(page.locator('#suggest')).toBeVisible();
+      if (hash.includes('g=3')) await expect(page.locator('#suggest')).toBeVisible();
       await page.locator('details').evaluate((d) => {
         d.setAttribute('open', '');
       });
-      await drop(page).click();
+      if (await drop(page).isEnabled()) await drop(page).click();
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((v) => `${v.impact ?? ''}: ${v.id} ${v.nodes[0]?.html ?? ''}`)).toEqual(
         [],

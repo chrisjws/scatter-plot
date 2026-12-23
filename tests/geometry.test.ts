@@ -12,9 +12,9 @@ import {
   yPerFt,
 } from '../src/scene/geometry.ts';
 import { allWindows, dropInSteadyWind } from '../src/state/model.ts';
-import { DEFAULT_CONDITIONS, maxWindMph, type Scenario } from '../src/state/scenario.ts';
+import { DEFAULT_CONDITIONS, maxWindMph, type SteadyDrop } from '../src/state/scenario.ts';
 
-const draw = (s: Scenario) => {
+const draw = (s: SteadyDrop) => {
   const { path, outcome } = dropInSteadyWind(s);
   return { path, outcome, drawn: drawFall(s, path, outcome) };
 };

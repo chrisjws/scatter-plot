@@ -10,15 +10,17 @@ import {
   type Scenario,
 } from './scenario.ts';
 
-/** Link for a scenario, for example `#/?t=2&o=vertical&g=24&h=50&e=0&w=17.1`. */
+/** Link for a scenario, for example `#/?t=2&mode=gust&o=vertical&g=24&h=50&e=0&w=17.1&seed=8231`. */
 export function encodeHash(s: Scenario): string {
   const params = new URLSearchParams({
     t: String(s.target),
+    mode: s.mode,
     o: s.orientation,
     g: String(s.gapIn),
     h: String(s.humidityPct),
     e: String(s.elevationFt),
     w: String(s.windMph),
+    seed: String(s.seed),
   });
   return `#/?${params.toString()}`;
 }
@@ -36,8 +38,11 @@ export function defaultWind(c: Conditions): number {
   return window ? aimFor(c, window) : 10;
 }
 
-/** Reads a link. Bad or missing values fall back to defaults, and out-of-range ones are clamped. */
-export function decodeHash(hash: string): Scenario {
+/**
+ * Reads a link. Bad or missing values fall back to defaults, and out-of-range ones are clamped.
+ * `seedIfMissing` lets the page pick a fresh wind when the link does not name one.
+ */
+export function decodeHash(hash: string, seedIfMissing = 1): Scenario {
   const queryStart = hash.indexOf('?');
   const params = new URLSearchParams(queryStart < 0 ? '' : hash.slice(queryStart + 1));
   const target = readNumber(params, 't');
@@ -51,6 +56,8 @@ export function decodeHash(hash: string): Scenario {
   });
   return normalizeScenario({
     ...conditions,
+    mode: params.get('mode') === 'gust' ? 'gust' : 'steady',
+    seed: readNumber(params, 'seed') ?? seedIfMissing,
     windMph: readNumber(params, 'w') ?? defaultWind(conditions),
   });
 }

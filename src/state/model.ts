@@ -1,5 +1,7 @@
 import {
   airDensity,
+  createRandom,
+  createWind,
   fall,
   findWindow,
   M_PER_FT,
@@ -7,6 +9,7 @@ import {
   MPS_PER_MPH,
   WINDOW_DT_S,
   type FallResult,
+  type GustyWind,
 } from '../physics/index.ts';
 import {
   floorsIn,
@@ -16,6 +19,7 @@ import {
   targetFloor,
   type Conditions,
   type Scenario,
+  type SteadyDrop,
 } from './scenario.ts';
 
 /** Steady winds that land on one floor. */
@@ -77,7 +81,7 @@ export function smallestWorkingGap(c: Conditions): number | null {
 }
 
 /** Uses the window solver's time step, so the landing strip and the drop always agree. */
-export function dropInSteadyWind(s: Scenario): FallResult {
+export function dropInSteadyWind(s: SteadyDrop): FallResult {
   return fall(
     {
       orientation: s.orientation,
@@ -87,5 +91,24 @@ export function dropInSteadyWind(s: Scenario): FallResult {
     },
     () => s.windMph * MPS_PER_MPH,
     { dtS: WINDOW_DT_S },
+  );
+}
+
+/** Gusts average the middle of the window. */
+export const meanGustMph = (w: FloorWindow): number => (w.loMph + w.hiMph) / 2;
+
+export const gustsFor = (s: Pick<Scenario, 'seed'>, w: FloorWindow): GustyWind =>
+  createWind({ meanMps: meanGustMph(w) * MPS_PER_MPH, random: createRandom(s.seed) });
+
+/** Drops at `clockS` on the wind clock, into whatever is reaching the building from then on. */
+export function dropInGusts(c: Conditions, wind: GustyWind, clockS: number): FallResult {
+  return fall(
+    {
+      orientation: c.orientation,
+      gapM: c.gapIn * M_PER_IN,
+      floors: floorsIn(c.target),
+      airDensityKgM3: densityFor(c),
+    },
+    (tS) => wind.buildingMps(clockS + tS),
   );
 }

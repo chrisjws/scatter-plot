@@ -1,4 +1,4 @@
-import { floorsIn, type Scenario, type Target } from '../state/scenario.ts';
+import { floorsIn, type SteadyDrop, type Target } from '../state/scenario.ts';
 import { ordinal } from '../ui/copy.ts';
 import type { DrawnFall, Frame } from './drawn-fall.ts';
 import { drawDropper, drawNeighbor, type Neighbor } from './figures.ts';
@@ -31,7 +31,7 @@ export interface PlayOptions {
 
 export interface Scene {
   /** Draws a scenario with the log ready to drop. Stops any drop in progress. */
-  render: (s: Scenario) => void;
+  render: (s: SteadyDrop) => void;
   play: (fall: DrawnFall, options: PlayOptions) => void;
   /** `hit` knocks the neighbor's head back. */
   say: (floor: number, text: string, hit: boolean) => void;
@@ -53,7 +53,7 @@ export function createScene(svg: SVGSVGElement): Scene {
 
   let neighbors = new Map<number, Neighbor>();
   let drawnTarget: Target | null = null;
-  let scenario: Scenario | null = null;
+  let scenario: SteadyDrop | null = null;
   let frame = 0;
 
   function drawBuilding(target: Target): void {
@@ -87,7 +87,7 @@ export function createScene(svg: SVGSVGElement): Scene {
     svgEl(labels, 'text', { ...caption, y: 535, class: 'note' }, note);
   }
 
-  function drawWind(s: Scenario): void {
+  function drawWind(s: SteadyDrop): void {
     wind.replaceChildren();
     if (s.windMph === 0) return;
     const length = Math.min(75, 14 + 1.4 * s.windMph);
@@ -106,7 +106,7 @@ export function createScene(svg: SVGSVGElement): Scene {
     svgEl(wind, 'text', { x: 368, y: y - 9, 'text-anchor': 'end' }, 'Wind');
   }
 
-  function placeLog(s: Scenario, f: Frame, atRest: boolean): void {
+  function placeLog(s: SteadyDrop, f: Frame, atRest: boolean): void {
     const { rx, ry } = LOG_SHAPES[s.orientation];
     const angle = s.orientation === 'tumbling' && !atRest ? (f.tS * TUMBLE_DEG_PER_S) % 360 : 0;
     log.setAttribute('transform', `translate(${f.x} ${f.y}) rotate(${angle})`);
@@ -119,7 +119,7 @@ export function createScene(svg: SVGSVGElement): Scene {
     for (const n of neighbors.values()) n.setMood('calm');
   }
 
-  function render(s: Scenario): void {
+  function render(s: SteadyDrop): void {
     cancelAnimationFrame(frame);
     scenario = s;
     if (drawnTarget !== s.target) {
@@ -194,9 +194,11 @@ export function createScene(svg: SVGSVGElement): Scene {
     if (!scenario) return;
     const y = yAt(scenario.target, slabDepthFt(scenario.target, floor));
     const tall = scenario.target !== 10;
-    speech.setAttribute('x', String(NEIGHBOR_X));
     speech.setAttribute('y', String(y - (tall ? 68 : 26)));
     speech.textContent = text;
+    // Centered over the neighbor, unless that would run into the back wall.
+    const leftmost = WALL_X + 8 + speech.getComputedTextLength() / 2;
+    speech.setAttribute('x', String(Math.max(NEIGHBOR_X, leftmost)));
     neighbors.get(floor)?.setMood(hit ? 'hit' : 'startled');
   }
 

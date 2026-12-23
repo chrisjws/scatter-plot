@@ -1,5 +1,5 @@
 import { M_PER_FT, M_PER_IN, type Outcome, type PathPoint } from '../physics/index.ts';
-import type { Scenario } from '../state/scenario.ts';
+import type { Conditions } from '../state/scenario.ts';
 import {
   EDGE_X,
   groundDepthFt,
@@ -57,7 +57,7 @@ function easeThrough(from: number, to: number): (inside: number) => number {
  * distances are eased so the log meets the neighbor's head or lands on the floor in front of them,
  * and a log that hits a head bounces off. This is only the picture: `fall()` decided the outcome.
  */
-export function drawFall(s: Scenario, path: readonly PathPoint[], outcome: Outcome): DrawnFall {
+export function drawFall(s: Conditions, path: readonly PathPoint[], outcome: Outcome): DrawnFall {
   const { rx, ry } = LOG_SHAPES[s.orientation];
   const toFrame = (p: PathPoint, ease: (inside: number) => number): Frame => {
     const inside = EDGE_X - logX(s, p.xM / M_PER_IN);

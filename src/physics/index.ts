@@ -16,4 +16,5 @@ export {
   type DragConstants,
   type Orientation,
 } from './log.ts';
+export { createRandom, createWind, type GustyWind } from './wind.ts';
 export { findWindow, type WindowQuery, type WindWindow } from './windows.ts';

@@ -1,0 +1,30 @@
+<section>
+  <h2>How this happened</h2>
+  <p>One night, several engineers were drinking beer. They like beer.</p>
+  <p>
+    The neighbor downstairs did not like the beer, or the engineers, or any sound made by either.
+    There was a noise complaint. There was always a noise complaint.
+  </p>
+  <p>
+    The engineers were sad. They went out on the balcony. It was a windy night. They looked at the
+    wind, and then they looked down, and one of them wondered how much wind would be required.
+  </p>
+  <p>Now they know, and they have shared it with the world.</p>
+  <p class="disclaimer">
+    <strong>Disclaimer:</strong> No shits were taken off the balcony that night.
+  </p>
+</section>
+<section>
+  <h2>The dramatization</h2>
+  <ol class="comic" data-figure="comic" aria-label="Beer Drinking Heroes, a comic in six panels"></ol>
+  <p class="note">Beer Drinking Heroes, issue 1 of 1.</p>
+</section>
+<section>
+  <h2>What they found out</h2>
+  <ul>
+    <li><a data-route="play" href="#/">Play it</a>: pick a floor, find the wind, let go.</li>
+    <li><a data-route="odds" href="#/odds">The odds</a>: whether patience pays. It does.</li>
+    <li><a data-route="math" href="#/math">The math</a>: the short version.</li>
+    <li><a data-route="paper" href="#/paper">The paper</a>: the version nobody asked for.</li>
+  </ul>
+</section>

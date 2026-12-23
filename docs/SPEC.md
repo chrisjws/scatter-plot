@@ -40,6 +40,12 @@ Landing odds for the current scenario under three strategies: random drop, drop 
 ### `#/math` The math (Phase 4)
 How the model works, log size and mass, assumptions and limits, and the proof.
 
+### `#/paper` The paper (added after 1.0)
+A mock master's thesis with real physics, figures and references. Every number is computed from the model.
+
+### `#/about` About (added after 1.0)
+The origin story, and a six-panel comic. Original characters only.
+
 ## Modes
 
 ### Steady wind

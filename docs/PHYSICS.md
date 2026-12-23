@@ -108,7 +108,7 @@ building(t) = U + sum A_k * [ c_k*cos(2*pi*f_k*(t - tau) + p_k)
 ```
 `p_k`, `q_k` are random phases from the seeded generator. Clamp building wind at 0. The displayed reading is a 1 s average: multiply each `A_k` by `sin(pi*f)/(pi*f)`.
 
-Default `a = 0.83`, from a lidar fit at 11.3% turbulence (NREL/TORQUE 2020, nrel.gov/docs/fy20osti/77052.pdf). `a = 3` is a guess for choppier air near the ground, used as a pessimistic bound.
+Default `a = 0.83`, from a lidar fit at 11.3% turbulence (NREL/TORQUE 2020, osti.gov/biblio/1665803). `a = 3` is a guess for choppier air near the ground, used as a pessimistic bound.
 
 ## 8. Odds (Monte Carlo)
 Set `U` to the middle of the window. Per trial, draw new phases, then:

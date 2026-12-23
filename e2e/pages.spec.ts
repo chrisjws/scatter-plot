@@ -134,13 +134,13 @@ test('math: every number is filled in, with no math library', async ({ page }) =
   expect(scripts.filter((s) => /katex/i.test(s))).toEqual([]);
 });
 
-for (const route of ['odds?t=2', 'math']) {
+for (const route of ['odds?t=2', 'math', 'paper', 'about']) {
   test(`${route}: fits 390 and 320 px without scrolling sideways`, async ({ page }) => {
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(`./#/${route}`);
       await expect(
-        page.locator(route === 'math' ? '#math-body h2' : '#odds-table tr').first(),
+        page.locator(route.startsWith('odds') ? '#odds-table tr' : `#${route}-body h2`).first(),
       ).toBeVisible();
       await noSidewaysScroll(page);
       if (width === 390) {
@@ -160,7 +160,8 @@ for (const route of ['odds?t=2', 'math']) {
     test(`${route}: no accessibility violations, ${colorScheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.goto(`./#/${route}`);
-      if (route === 'math') await expect(page.locator('#math-body h2').first()).toBeVisible();
+      if (!route.startsWith('odds'))
+        await expect(page.locator(`#${route}-body h2`).first()).toBeVisible();
       else await expect(status(page)).toHaveText(DONE, { timeout: 15_000 });
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((v) => `${v.impact ?? ''}: ${v.id} ${v.nodes[0]?.html ?? ''}`)).toEqual(
@@ -184,4 +185,45 @@ test('no page asks for anything outside the site or logs an error', async ({ pag
   await page.locator('#view-odds').getByRole('link', { name: 'Math' }).click();
   await expect(page.locator('#math-body h2').first()).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+test('paper: numbers and figures are filled in, and follow the units', async ({ page }) => {
+  await page.goto('./#/paper');
+  await expect(page.locator('#paper-body figure svg')).toHaveCount(2);
+  const values = await page.locator('#paper-body [data-v]').allTextContents();
+  expect(values.filter((v) => v.trim() === '')).toEqual([]);
+  await expect(page.locator('[data-v="s-base"]').first()).toHaveText('15.3 to 19.0');
+  await page.locator('#units [value="metric"]').click();
+  await expect(page.locator('[data-v="s-base"]').first()).toHaveText('24.6 to 30.6');
+  await expect(page.locator('[data-figure="floors"]')).toContainText('Wind, km/h');
+});
+
+test('paper: prints without the site around it', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.print = () => {
+      document.title = 'printed';
+    };
+  });
+  await page.goto('./#/paper');
+  await page.getByRole('button', { name: 'Print or save as PDF' }).click();
+  await expect(page).toHaveTitle('printed');
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  await expect(page.locator('.thesis-title')).toBeVisible();
+  await expect(page.locator('footer')).toBeHidden();
+  await expect(page.locator('#view-paper nav')).toBeHidden();
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
+test('about: tells the story, with the disclaimer and a described comic', async ({ page }) => {
+  await page.goto('./#/?t=1&g=26&w=11.5');
+  await page.locator('#view-play').getByRole('link', { name: 'About' }).click();
+  await expect(page).toHaveTitle('About | Balcony Drop');
+  await expect(page.locator('.disclaimer')).toHaveText(
+    'Disclaimer: No shits were taken off the balcony that night.',
+  );
+  const panels = page.locator('.comic').getByRole('img');
+  await expect(panels).toHaveCount(6);
+  await expect(panels.last()).toHaveAccessibleName(/LOGGED!/);
+  await page.locator('#about-body').getByRole('link', { name: 'Play it' }).click();
+  await expect(page.locator('#gap-out')).toHaveText('26 in');
 });

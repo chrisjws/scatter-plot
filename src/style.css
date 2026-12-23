@@ -33,7 +33,7 @@
   color: var(--ink);
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --bg: #191919;
     --ink: #efefef;
@@ -97,24 +97,33 @@ ul {
   padding: 4px 14px;
 }
 
+/* The links sit beside the title, and their tap area reaches down over the tagline. */
 header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: 1fr auto;
   margin-bottom: 2px;
 }
 
+header > div {
+  display: contents;
+}
+
+header p {
+  grid-column: 1 / -1;
+}
+
 nav {
+  position: relative;
   display: flex;
-  flex: none;
+  grid-row: 1;
+  grid-column: 2;
+  height: 44px;
+  margin-bottom: -20px;
 }
 
 nav a {
-  display: flex;
-  align-items: center;
   min-height: 44px;
-  padding: 0 8px;
+  padding: 3px 6px 0;
   color: var(--ink);
   font-size: 0.9rem;
 }
@@ -541,7 +550,7 @@ summary {
   font-variant-numeric: tabular-nums;
 }
 
-/* Odds and math pages */
+/* Every page but Play */
 .page {
   max-width: 700px;
   margin: 0 auto;
@@ -764,6 +773,178 @@ summary {
   color: var(--muted);
   font-size: 0.8em;
   letter-spacing: 0.05em;
+}
+
+/* The paper */
+#paper-body {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.title-page {
+  margin: 32px 0 40px;
+  padding: 28px 16px;
+  border: 1px solid var(--none);
+  text-align: center;
+}
+
+.title-page p {
+  margin: 0 0 16px;
+}
+
+.page .thesis-title {
+  margin: 20px 0 24px;
+  font-size: 1.45rem;
+  line-height: 1.3;
+}
+
+.references li {
+  overflow-wrap: anywhere;
+}
+
+dt {
+  font-weight: 700;
+}
+
+dd {
+  margin: 0 0 12px 1.4rem;
+  line-height: 1.55;
+}
+
+[data-figure] svg {
+  display: block;
+  width: 100%;
+}
+
+#paper-body figure text {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+}
+
+.window {
+  fill: var(--band);
+}
+
+.axis,
+.level,
+.rail-line,
+.floor-line {
+  fill: none;
+  stroke: var(--line);
+}
+
+.level {
+  stroke-dasharray: 3 4;
+}
+
+.rail-line,
+.floor-line {
+  stroke: var(--floor-2);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.floor-line {
+  stroke: var(--floor-3);
+}
+
+.bar {
+  fill: var(--meter);
+}
+
+/* The comic. Notebook paper stays paper-colored in dark mode. */
+.page .comic {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.comic li {
+  margin: 0;
+  border: 2px solid var(--ink);
+}
+
+.comic text {
+  fill: #1f2f7a;
+  font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+}
+
+.sheet {
+  fill: #fdfcf4;
+}
+
+.rule,
+.margin {
+  fill: none;
+  stroke: #c9dcec;
+}
+
+.margin {
+  stroke: #efb3b3;
+}
+
+.pen {
+  fill: none;
+  stroke: #1f2f7a;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pen text {
+  stroke: none;
+}
+
+.pen .blob {
+  fill: #1f2f7a;
+  stroke: none;
+}
+
+.pen .dash {
+  stroke-dasharray: 3 6;
+}
+
+.pen .log-shape {
+  fill: #99663a;
+}
+
+.pen .red {
+  stroke: #c0212b;
+}
+
+.pen .red text,
+.pen .red-text {
+  fill: #c0212b;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  nav,
+  footer,
+  button,
+  #view-paper > header {
+    display: none !important;
+  }
+
+  .title-page {
+    border: 0;
+    break-after: page;
+  }
+
+  figure,
+  table,
+  .equation {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
 }
 
 footer {

@@ -10,7 +10,7 @@ import {
   type Scenario,
 } from './scenario.ts';
 
-export const ROUTES = ['play', 'odds', 'math'] as const;
+export const ROUTES = ['play', 'odds', 'math', 'paper', 'about'] as const;
 export type Route = (typeof ROUTES)[number];
 
 /** `#/odds?...` and `#/math?...`. Anything else is the Play page. */

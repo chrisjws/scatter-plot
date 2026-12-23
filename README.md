@@ -10,6 +10,8 @@ a balcony below?
 - **Play:** set a steady wind, or watch a meter 100 yards upwind and time the gust.
 - **Odds:** 6,000 simulated drops for each way of deciding when to let go.
 - **Math:** how the model works, and a proof that a small gap only reaches the next balcony.
+- **Paper:** the same thing, as an overachieving master's thesis.
+- **About:** how this happened, with a comic.
 
 Any scenario can be shared as a link. The same link always gives the same wind.
 

@@ -1,8 +1,8 @@
 import './style.css';
 import { MAX_SEED, type Scenario } from './state/scenario.ts';
 import { decodeHash, encodeHash, ROUTES, routeOf, type Route } from './state/url.ts';
+import { ARTICLES, showArticle } from './ui/article.ts';
 import { byId } from './ui/dom.ts';
-import { showMath } from './ui/math-view.ts';
 import { createOddsView } from './ui/odds.ts';
 import { createPlayView } from './ui/play.ts';
 import { savedUnits, setUnits, UNITS, type Units } from './ui/units.ts';
@@ -11,6 +11,8 @@ const TITLES: Readonly<Record<Route, string>> = {
   play: 'Balcony Drop',
   odds: 'Odds | Balcony Drop',
   math: 'The math | Balcony Drop',
+  paper: 'The paper | Balcony Drop',
+  about: 'About | Balcony Drop',
 };
 const URL_DELAY_MS = 300;
 
@@ -18,6 +20,8 @@ const views: Readonly<Record<Route, HTMLElement>> = {
   play: byId('view-play', HTMLElement),
   odds: byId('view-odds', HTMLElement),
   math: byId('view-math', HTMLElement),
+  paper: byId('view-paper', HTMLElement),
+  about: byId('view-about', HTMLElement),
 };
 
 let route = routeOf(location.hash);
@@ -79,9 +83,8 @@ function show(moveFocus: boolean): void {
   if (route !== 'odds') odds.hide();
   if (route === 'play') play.show(scenario);
   if (route === 'odds') odds.show(scenario);
-  if (route === 'math') {
-    void showMath(scenario, () => route === 'math').then(updateLinks);
-  }
+  const article = ARTICLES.find((a) => a === route);
+  if (article) void showArticle(article, scenario, () => route === article).then(updateLinks);
   updateLinks();
   if (moveFocus) {
     window.scrollTo(0, 0);

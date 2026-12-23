@@ -1,0 +1,375 @@
+<div class="title-page">
+  <p>University of the Fourth Floor<br />Department of Applied Gravity</p>
+  <h2 class="thesis-title">
+    On the Wind-Assisted Delivery of a Cylindrical Log to Subordinate Balconies: Theory, Simulation,
+    and a Proof of Impossibility
+  </h2>
+  <p>
+    A thesis submitted in partial fulfillment of the requirements for the degree of Master of Science in
+    Balcony Studies
+  </p>
+  <p class="note">
+    The university, the department and the degree do not exist. The physics does, and so do the
+    references.
+  </p>
+  <button type="button" data-print>Print or save as PDF</button>
+</div>
+
+<section>
+  <h2>Abstract</h2>
+  <p>
+    We consider a cylindrical log released from rest at the rail of an upper balcony into a steady
+    horizontal wind directed at the building. We ask which winds, if any, deposit it on a chosen lower
+    balcony. Using a two-dimensional model with quadratic, orientation-dependent drag, we show that the
+    winning winds for each floor form a single interval, compute that interval, and characterize its
+    sensitivity to every parameter we could think of. For a release gap of <span data-v="gap"></span>, the
+    2nd floor of a four-story building requires <span data-v="s-base"></span>
+    <span data-v="unit"></span>. We prove, for a simplified model, that below a critical gap no steady wind
+    reaches any balcony but the next one down. We then extend the analysis to gusty wind observed by an
+    upwind meter and find, by Monte Carlo simulation, that waiting for a gust to arrive outperforms both
+    reacting to it and ignoring it. The implications are limited. We discuss them at length.
+  </p>
+  <p><strong>Keywords:</strong> aeolian transport, balconies, bluff bodies, logs, neighbors</p>
+</section>
+
+<section>
+  <h2>Acknowledgments</h2>
+  <p>
+    The author thanks the beer, without which this question would not have been asked, and the downstairs
+    neighbor, without whom it would not have been funded emotionally. The author also thanks the
+    committee, which was not convened.
+  </p>
+</section>
+
+<section>
+  <h2>1. Introduction</h2>
+  <h3>1.1 Motivation</h3>
+  <p>
+    The transport of solids by wind is a mature field. Sand, snow, seeds and volcanic ash have each
+    received sustained attention. The log has not. This is surprising, because the log is large, common,
+    and of immediate concern to anyone living beneath one.
+  </p>
+  <p>
+    The present work began on a windy night, among engineers, during a dispute about noise. A question was
+    posed regarding how much wind would be required. A lesser group would have estimated.
+  </p>
+  <h3>1.2 Research questions</h3>
+  <ol>
+    <li>For a given building, gap and log, which steady winds land the log on a chosen balcony?</li>
+    <li>Are there balconies that no steady wind can reach?</li>
+    <li>If the wind is gusty and can be observed upwind, when should one let go?</li>
+  </ol>
+  <h3>1.3 Contributions</h3>
+  <p>
+    This thesis contributes (i) a numerical method that finds winning winds, (ii) a proof that small gaps
+    are hopeless, (iii) a drop-timing strategy with a measurable advantage, and (iv) to the noise
+    problem, nothing.
+  </p>
+</section>
+
+<section>
+  <h2>2. Related work</h2>
+  <p>
+    Log dimensions and mass are constrained by the literature review of Rose et al. [1], a work whose
+    thoroughness we admire and whose figures we recommend viewing on an empty stomach. Drag on blunt
+    cylinders follows Hoerner [2]. The spectrum of gusts near the ground follows Kaimal et al. [3], who
+    measured it over a flat Kansas field with no balconies. The idea that a gust drifts downwind largely
+    intact is due to Taylor [4]. The rate at which that idea fails is taken from a study using a
+    turbine-mounted lidar [5]. Dimensional reasoning follows Buckingham [6].
+  </p>
+  <p>To our knowledge, no prior work combines these. We believe we understand why.</p>
+</section>
+
+<section>
+  <h2>3. Theory</h2>
+  <h3>3.1 Geometry</h3>
+  <p>
+    Floors are 12 feet apart, with 3 foot rails 2 inches thick. The log is released level with the top
+    rail, a gap \(G\) outside it. A sideways log is 1.25 inches wide, so it must drift
+    \(c = 3.25\) inches beyond the gap to land inside the rail. To reach the balcony \(n\) floors down, its
+    drift \(x\) must satisfy two conditions:
+  </p>
+  \[ x(12n - 9) \lt G \]
+  \[ x(12n) \ge G + c \]
+  <p>
+    The first says the log has not yet struck the floor above the target. The second says it has cleared
+    the target’s rail. All of the difficulty in this thesis lives between them.
+  </p>
+  <h3>3.2 Equations of motion</h3>
+  <p>
+    Let the wind be \(V\), and let the log move sideways at \(v_x\) and down at \(w\). Then the wind felt
+    sideways is \(u = V - v_x\), the total airspeed is \(q = \sqrt{u^2 + w^2}\), and:
+  </p>
+  \[ \dot v_x = k\, q\, u \]
+  \[ \dot w = g - k\, q\, w \]
+  \[ k = \frac{\rho\, C_d A}{2m} \]
+  <p>
+    These hold for a sideways log, with \(C_d = 0.75\) (an estimate). The other three orientations are
+    given on the <a data-route="math" href="#/math">math page</a>. The coupling through \(q\) matters: a
+    log that falls faster is also pushed sideways harder.
+  </p>
+  <h3>3.3 Dimensional analysis</h3>
+  <p>
+    The drift depends on five quantities, \(x\), \(V\), \(g\), \(k\) and the fall height \(H\), in two
+    dimensions. By Buckingham’s theorem [6] the whole problem reduces to three groups:
+  </p>
+  \[ \frac{x}{H} = \Phi\!\left( \frac{V^2}{gH},\; kH \right) \]
+  <p>
+    For the 2nd floor case, \(V^2/gH\) is <span data-v="froude"></span>, so the wind and the fall are of
+    comparable speed and neither can be neglected. The drag group \(kH\) is
+    <span data-v="drag-group"></span>. Drag is therefore a minor correction to how the log falls, and the
+    entire reason it goes anywhere.
+  </p>
+  <p>
+    The Reynolds number near landing is about <span data-v="reynolds"></span>, within the broad range
+    where the drag coefficient of a cylinder is roughly constant. We consider this lucky. Given a tall
+    enough building, a sideways log would approach a terminal speed of about
+    <span data-v="terminal"></span> <span data-v="unit"></span>. We do not recommend a tall enough
+    building.
+  </p>
+  <h3>3.4 An impossibility result</h3>
+  <p>
+    Let \(q_n = 4n/(4n - 3)\) be the ratio of the two fall heights above. Ignoring vertical drag, and for a
+    log slow compared with the wind:
+  </p>
+  <p>
+    <strong>Theorem 1.</strong> No steady wind reaches the balcony \(n\) floors down if
+  </p>
+  \[ G \le \frac{c}{q_n^{3/2} - 1} \]
+  <p>
+    <em>Proof sketch.</em> Drift grows with fall height, but no faster than its power \(3/2\). Between the
+    floor above the target and the target’s rail it can therefore grow by a factor of at most
+    \(q_n^{3/2}\). A small gap demands a larger factor than that. The full proof, with its lemma, is on
+    the <a data-route="math" href="#/math">math page</a>. <span class="qed">QED</span>
+  </p>
+  <p>
+    For two floors down the bound is <span data-v="gap-limit"></span> inches. The full simulation, which
+    makes neither simplification, finds a minimum of about <span data-v="gap-found"></span> inches. The
+    gap that motivated this work was 3 inches. The author has made peace with this.
+  </p>
+</section>
+
+<section>
+  <h2>4. Methods</h2>
+  <h3>4.1 Steady wind</h3>
+  <p>
+    We integrate the equations of motion with a semi-implicit Euler scheme at a time step of 0.5 ms.
+    Because drift strictly increases with wind, each condition in Section 3.1 has exactly one critical
+    wind, which we find with a bracketed root search. Halving the time step moves no reported wind by more
+    than 0.02 mph.
+  </p>
+  <h3>4.2 Gusty wind</h3>
+  <p>
+    Gusts are a sum of 70 cosines with random phases, weighted to match the spectrum in [3], with a
+    turbulence intensity of 15%. A meter stands
+    <span class="us-only">100 yards</span><span class="metric-only">91 m</span> upwind. A gust of
+    frequency \(f\) survives the trip to the balcony with coherence amplitude
+  </p>
+  \[ \gamma(f) = \sqrt{e^{-a f d / U}} \]
+  <p>
+    where \(d\) is the distance and \(U\) the average wind. The remainder is replaced by new turbulence
+    unknown to the meter. We use \(a = 0.83\) from [5]. We also use \(a = 3\), which is a guess, and which
+    we label as one every time it appears.
+  </p>
+  <h3>4.3 Strategies</h3>
+  <p>We compare three strategies over 6,000 simulated drops each:</p>
+  <ul>
+    <li><strong>Random.</strong> Release at an arbitrary moment. This is the control group.</li>
+    <li><strong>Live.</strong> Release when the meter reads the right wind.</li>
+    <li>
+      <strong>Wait.</strong> See the right wind on the meter, wait for it to arrive, then release, with a
+      human timing error of 0.3 s.
+    </li>
+  </ul>
+</section>
+
+<section>
+  <h2>5. Results</h2>
+  <h3>5.1 The winning window</h3>
+  <p>
+    Figure 1 plots drift against wind at the two heights that matter for the 2nd floor. Drift must be above the upper dashed line at the rail, and below the lower dashed line at the floor above. Only the shaded winds
+    manage both.
+  </p>
+  <figure>
+    <div data-figure="drift"></div>
+    <figcaption>
+      Figure 1. Drift of a sideways log, <span data-v="gap"></span> gap. Shaded: winds that land on the 2nd
+      floor.
+    </figcaption>
+  </figure>
+  <p>
+    Between 10 and 20 mph, drift at the 2nd floor rail grows roughly as \(V\) to the power
+    <span data-v="exponent"></span>. Doubling the wind therefore much more than doubles the consequences.
+  </p>
+  <table>
+    <caption>
+      Table 1. Winning winds in <span data-v="unit"></span>, four-story building,
+      <span data-v="gap"></span> gap
+    </caption>
+    <thead>
+      <tr><th scope="col">Log</th><th scope="col">3rd</th><th scope="col">2nd</th><th scope="col">1st</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Sideways</th><td data-v="sideways-3"></td><td data-v="sideways-2"></td><td data-v="sideways-1"></td></tr>
+      <tr><th scope="row">Vertical</th><td data-v="vertical-3"></td><td data-v="vertical-2"></td><td data-v="vertical-1"></td></tr>
+      <tr><th scope="row">Tumbling</th><td data-v="tumbling-3"></td><td data-v="tumbling-2"></td><td data-v="tumbling-1"></td></tr>
+      <tr><th scope="row">Pointing</th><td data-v="pointing-3"></td><td data-v="pointing-2"></td><td data-v="pointing-1"></td></tr>
+    </tbody>
+  </table>
+  <p>
+    A log pointing at the building presents only its end to the wind and needs a storm. We therefore
+    advise the sideways release on grounds of efficiency, and no release on all other grounds.
+  </p>
+  <h3>5.2 Taller buildings</h3>
+  <p>
+    Figure 2 repeats the calculation from the 10th floor. The windows shrink quickly with depth, as the
+    theory requires. At the 1st floor the window still exists, in the sense that a mathematician would
+    use the word.
+  </p>
+  <figure>
+    <div data-figure="floors"></div>
+    <figcaption>
+      Figure 2. Winning winds by floor for a sideways log released from the 10th,
+      <span data-v="gap"></span> gap. The narrowest bars are drawn wider than they are, so they can be
+      seen.
+    </figcaption>
+  </figure>
+  <h3>5.3 Sensitivity</h3>
+  <p>
+    Table 2 varies one input at a time for the 2nd floor. The log’s mass enters only through \(k\), so a
+    log 10% lighter behaves exactly as if the air were denser by the same ratio.
+  </p>
+  <table>
+    <caption>Table 2. One change at a time, 2nd floor, <span data-v="unit"></span></caption>
+    <thead>
+      <tr><th scope="col">Change</th><th scope="col">Winning winds</th><th scope="col">Width</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">None</th><td data-v="s-base"></td><td data-v="width-base"></td></tr>
+      <tr><th scope="row">Gap <span data-v="lbl-gap-less"></span></th><td data-v="s-gap-less"></td><td data-v="width-gap-less"></td></tr>
+      <tr><th scope="row">Gap <span data-v="lbl-gap-more"></span></th><td data-v="s-gap-more"></td><td data-v="width-gap-more"></td></tr>
+      <tr><th scope="row">Log 10% lighter</th><td data-v="s-mass-less"></td><td data-v="width-mass-less"></td></tr>
+      <tr><th scope="row">Log 10% heavier</th><td data-v="s-mass-more"></td><td data-v="width-mass-more"></td></tr>
+      <tr><th scope="row">100% humidity</th><td data-v="s-humid"></td><td data-v="width-humid"></td></tr>
+      <tr><th scope="row"><span data-v="lbl-mile"></span> up</th><td data-v="s-mile"></td><td data-v="width-mile"></td></tr>
+    </tbody>
+  </table>
+  <p>
+    The assumed log has a mass of <span data-v="mass"></span> g. Diet is thus a source of uncertainty, but
+    not the leading one.
+  </p>
+  <h3>5.4 Timing the gust</h3>
+  <table>
+    <caption>Table 3. Chance of a hit, sideways log, 24 inch gap. Give or take 2 points</caption>
+    <thead>
+      <tr>
+        <th scope="col">Floor</th><th scope="col">Random</th><th scope="col">Live</th>
+        <th scope="col">Wait</th><th scope="col">Wait, a = 3 (guess)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">3rd</th><td data-odds="3 0 random">98%</td><td data-odds="3 0 live">98%</td><td data-odds="3 0 wait">over 99%</td><td data-odds="3 1 wait">over 99%</td></tr>
+      <tr><th scope="row">2nd</th><td data-odds="2 0 random">59%</td><td data-odds="2 0 live">53%</td><td data-odds="2 0 wait">82%</td><td data-odds="2 1 wait">68%</td></tr>
+      <tr><th scope="row">1st</th><td data-odds="1 0 random">41%</td><td data-odds="1 0 live">36%</td><td data-odds="1 0 wait">61%</td><td data-odds="1 1 wait">48%</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Waiting wins on every floor where there was room to win. Reacting to the live reading does not help,
+    and for the lower two floors did slightly worse than not looking at all. The reading is accurate. It
+    is simply about somewhere else. At an average of <span data-v="mean-2"></span>, the gust on the meter is
+    still about <span data-v="tau"></span> seconds away.
+  </p>
+</section>
+
+<section>
+  <h2>6. Discussion</h2>
+  <p>
+    The central finding is that patience is worth more than reflexes. For the 2nd floor, waiting raises
+    the odds by more than 20 points over chance, and by about 10 even if gusts break up badly on the way.
+  </p>
+  <p>
+    The second finding is that ambition is punished. Each additional floor narrows the window, and
+    Theorem 1 shows that for a fixed gap only finitely many floors can ever be reached. The most
+    accessible neighbor is always the nearest one, which is also, in the author’s experience, the one who
+    complains.
+  </p>
+</section>
+
+<section>
+  <h2>7. Threats to validity</h2>
+  <ol>
+    <li>
+      Air slows near a wall. This is not modeled. As a rough estimate, the forecast wind could need to be 2
+      to 5 times higher than the winds reported here.
+    </li>
+    <li>
+      The log is released perfectly at rest. A sideways nudge of 0.1 m/s moves the drift about 3 inches by
+      the 3rd floor rail.
+    </li>
+    <li>Slab thickness is ignored. A 10 inch slab would lower the maximum wind.</li>
+    <li>The size and density of the log, and two of its drag coefficients, are estimates.</li>
+    <li>
+      The log does not break up, bend or generate lift, there are no updrafts, and the wind is the same at
+      every height. The first of these assumptions is the most generous.
+    </li>
+  </ol>
+</section>
+
+<section>
+  <h2>8. Ethics statement</h2>
+  <p>
+    This is a simulation study. Every log in it is a number. We considered an experimental validation and
+    rejected it on the grounds of decency, sanitation and the law. Readers are asked to do the same.
+  </p>
+</section>
+
+<section>
+  <h2>9. Conclusions and future work</h2>
+  <p>
+    We asked how much wind would be required. For the 2nd floor, a sideways log and a
+    <span data-v="gap"></span> gap, the answer is <span data-v="s-base"></span>
+    <span data-v="unit"></span>, provided the air behaves, which it will not.
+  </p>
+  <p>
+    Future work includes near-wall wind, thick slabs, a non-rigid log, and moving to a house. Most results can be reproduced on the <a data-route="play" href="#/">play</a> and <a data-route="odds" href="#/odds">odds</a> pages.
+  </p>
+</section>
+
+<section class="references">
+  <h2>References</h2>
+  <ol>
+    <li>
+      Rose et al. (2015). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4500995/">The Characterization
+      of Feces and Urine</a>.
+    </li>
+    <li>Hoerner, S. F. (1965). Fluid-Dynamic Drag.</li>
+    <li>
+      Kaimal et al. (1972). <a href="https://doi.org/10.1002/qj.49709841707">Spectral characteristics of
+      surface-layer turbulence</a>.
+    </li>
+    <li>
+      Taylor, G. I. (1938). <a href="https://doi.org/10.1098/rspa.1938.0032">The spectrum of
+      turbulence</a>.
+    </li>
+    <li>
+      NREL, TORQUE 2020. <a href="https://www.osti.gov/biblio/1665803">Longitudinal coherence and
+      short-term wind speed prediction based on a nacelle-mounted Doppler lidar</a>.
+    </li>
+    <li>
+      Buckingham, E. (1914). <a href="https://doi.org/10.1103/PhysRev.4.345">On physically similar systems;
+      illustrations of the use of dimensional equations</a>.
+    </li>
+  </ol>
+</section>
+
+<section>
+  <h2>Appendix A. Glossary</h2>
+  <dl>
+    <dt>Log</dt>
+    <dd>A cylinder. The author will not be taking questions.</dd>
+    <dt>Neighbor</dt>
+    <dd>A stationary receiver with a finite capture width.</dd>
+    <dt>Complaint</dt>
+    <dd>The forcing term.</dd>
+  </dl>
+</section>

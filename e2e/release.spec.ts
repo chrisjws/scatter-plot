@@ -161,9 +161,10 @@ for (const [width, height] of [
 ] as const) {
   test(`zoomed in to ${width} x ${height}: nothing is cut off sideways`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const hash of ['#/?mode=gust', '#/?t=10', '#/odds', '#/math']) {
+    for (const hash of ['#/?mode=gust', '#/?t=10', '#/odds', '#/math', '#/paper', '#/about']) {
       await page.goto(`./${hash}`);
-      if (hash === '#/math') await expect(page.locator('#math-body h2').first()).toBeVisible();
+      if (/math|paper|about/.test(hash))
+        await expect(page.locator('main:visible h2').first()).toBeVisible();
       const over = await page.evaluate(() => {
         const wide = document.documentElement.clientWidth;
         return [...document.querySelectorAll('main:not([hidden]) *, footer *')]

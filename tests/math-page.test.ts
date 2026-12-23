@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { renderMath } from '../build/math-page.ts';
+import { comic } from '../src/about/comic.ts';
 import { mathValues } from '../src/math/values.ts';
-import { allWindows } from '../src/state/model.ts';
+import { allWindows, oddsQueryFor } from '../src/state/model.ts';
+import { paperFigures, paperValues } from '../src/paper/values.ts';
+import { createOddsRun, ODDS_TRIALS } from '../src/physics/odds.ts';
 import { DEFAULT_CONDITIONS, TARGETS } from '../src/state/scenario.ts';
 import { formatPercent, marginPoints } from '../src/ui/copy.ts';
 
@@ -52,3 +55,34 @@ it('formats odds honestly', () => {
   expect(marginPoints(6000)).toBe(2);
   expect(marginPoints(1000)).toBe(4);
 });
+
+const paper = readFileSync(new URL('../src/paper/paper.mathpage', import.meta.url), 'utf8');
+
+it('the paper has a value or drawing for every placeholder, and no spares', () => {
+  const names = (attr: string) =>
+    new Set([...paper.matchAll(new RegExp(`${attr}="([^"]+)"`, 'g'))].map((m) => m[1]));
+  const values = paperValues();
+  expect(new Set(Object.keys(values))).toEqual(names('data-v'));
+  expect(new Set(Object.keys(paperFigures()))).toEqual(names('data-figure'));
+  for (const v of [...Object.values(values), ...Object.values(paperFigures()), comic()]) {
+    expect(v).not.toMatch(/NaN|undefined|Infinity/);
+  }
+  expect(renderMath(paper)).not.toMatch(/\\[a-zA-Z([\])]|katex-error/);
+  expect(values).toMatchObject({ 's-base': '15.3 to 19.0', 'gap-limit': '3.17', 'gap-found': '4' });
+});
+
+it('the odds printed in the paper are the odds page results', () => {
+  const cells = [...paper.matchAll(/data-odds="(\d) (\d) (\w+)">([^<]+)</g)];
+  expect(cells).toHaveLength(12);
+  for (const target of [1, 2, 3] as const) {
+    const query = oddsQueryFor({ ...DEFAULT_CONDITIONS, target });
+    if (!query) throw new Error('unreachable');
+    const run = createOddsRun(query);
+    run.advance(ODDS_TRIALS);
+    for (const [, floor, decay, strategy, printed] of cells) {
+      if (floor !== String(target)) continue;
+      const hits = run.hits[Number(decay)]?.[strategy as 'random' | 'live' | 'wait'] ?? NaN;
+      expect(printed).toBe(formatPercent(hits / ODDS_TRIALS));
+    }
+  }
+}, 30_000);

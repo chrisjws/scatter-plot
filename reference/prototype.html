@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Balcony Drop prototype</title><style>:root{--text-primary:#1a1a1a;--text-secondary:#666;--bg-accent:#dbe9fb;--text-accent:#0c447c}body{font-family:system-ui,sans-serif;margin:12px auto;max-width:400px;padding:0 10px}.sr-only{position:absolute;left:-9999px}</style></head><body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
+.hd text{font-family:'Patrick Hand','Comic Sans MS',cursive;font-size:15px;fill:var(--text-primary)}
+.hd .k{fill:none;stroke:var(--text-primary);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rw{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px}
+.rw label{color:var(--text-secondary);min-width:70px}.rw input[type=range],.rw select{flex:1;min-width:0}.rw span{min-width:62px;font-weight:500}
+#aim{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}#aim button{min-height:44px;padding:0 4px}
+#aim button[aria-pressed=true]{background:var(--bg-accent);color:var(--text-accent)}
+</style>
+<h2 class="sr-only">Playable balcony drop: read a wind meter 100 yards upwind and drop when the right gust reaches the building.</h2>
+<div id="aim"><button data-n="3">3rd</button><button data-n="2">2nd</button><button data-n="1">1st</button><button data-n="10">10 floors</button></div>
+<div class="rw"><label for="ori">Log</label><select id="ori"><option value="0">Sideways (parallel to wall)</option><option value="1">Vertical</option><option value="2">Tumbling</option><option value="3">Pointing at the building</option></select></div>
+<details style="margin-bottom:10px;font-size:14px"><summary style="cursor:pointer;color:var(--text-secondary);padding:6px 0">Gap, humidity, elevation</summary>
+<div class="rw"><label for="gap">Gap</label><input type="range" id="gap" min="3" max="30" step="1" value="24"><span id="gout"></span></div>
+<div class="rw"><label for="hum">Humidity</label><input type="range" id="hum" min="0" max="100" step="5" value="50"><span id="hout"></span></div>
+<div class="rw"><label for="elev">Elevation</label><input type="range" id="elev" min="0" max="10000" step="250" value="0"><span id="eout"></span></div>
+</details>
+<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--text-secondary)"><span>Meter, 100 yards upwind</span><span><span id="now" style="font-size:24px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums"></span> mph</span></div>
+<svg id="ch" class="hd" viewBox="0 0 380 128" width="100%" role="img" aria-label="Recent wind meter readings with the target band and the reading now reaching the building">
+<rect id="band" x="0" width="380" fill="#00a888" fill-opacity="0.28"/>
+<polyline id="ln" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="126" x2="126" y1="18" y2="110" stroke="#f47230" stroke-width="2.5"/><circle id="dot" cx="126" r="5" fill="#f47230"/>
+<text x="126" y="13" text-anchor="middle" style="font-size:14px">Reaching you now</text><text x="378" y="13" text-anchor="end" style="font-size:14px">At the meter now</text>
+<text id="lag" x="252" y="125" text-anchor="middle" style="font-size:14px"></text></svg>
+<div id="info" style="font-size:13px;color:var(--text-secondary);margin:4px 0 8px"></div>
+<div class="rw"><button id="drop" style="min-height:44px;padding:0 22px;font-weight:500">Drop it</button><button id="pause" style="min-height:44px">Pause wind</button><span id="score" style="font-weight:400;color:var(--text-secondary)"></span></div>
+<div id="res" aria-live="polite" aria-atomic="true" style="font-size:15px;font-weight:500;min-height:48px">Drop when the blue line is in the green band at the orange marker.</div>
+<svg class="hd" viewBox="0 0 380 540" width="100%" role="img" aria-label="Stick figure on a plank above stacked balconies">
+<defs><filter id="w6" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+<g class="k" id="bld" filter="url(#w6)"></g><g id="lbl"></g><path class="k" id="plank" style="stroke-width:4"/>
+<g class="k" id="guy"><circle cx="-12" cy="-39" r="8"/><path d="M-11 -31 L0 -9 L-23 -15 L-14 -3 M-9 -26 L-27 -21"/></g>
+<path id="trail" fill="none" stroke="#878787" stroke-width="2" stroke-dasharray="3 5"/><ellipse id="log" fill="#99663a"/>
+<text id="cap" x="190" y="530" text-anchor="middle" style="font-size:17px"></text></svg>
+<script>
+(function(){
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',MPH=0.44704,E=222,S=4.5;
+const L=0.1524,D=0.03175,M=Math.PI/4*D*D*L*1050,AE=Math.PI/4*D*D,AS=L*D,AT=(Math.PI*D*L+2*AE)/4;
+const NEED=[3.25,3.25,5.625,8],LIM=[0,0,-2.375,0],HALF=[0.625,0.625,0.625,3],EX=[0,0.5,0,0],SH=[[4,4],[3,8],[9,4],[13,4]];
+const rho=(h,rh)=>{const p=101325*Math.pow(1-2.25577e-5*h*0.3048,5.25588),e=rh/100*2339;return ((p-e)/287.05+e/461.5)/293.15;};
+let tgt=3,N=4,mode=0,g=24,r=1.2,win=null,U=5,tau=10,C=[],clock=0,busy=false,paused=false,hits=0,tries=0,say={},Y=f=>f,P=10;
+const el=(p,t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+const ord=n=>n+(['th','st','nd','rd'][n]||'th');
+function step(s,V,dt){
+const b=0.5*r*0.75*AS/M,a=0.5*r*0.81*AE/M,k=0.5*r*0.77*AT/M,u=V-s.v,q=Math.hypot(u,s.w);let ax,ay;
+if(mode===0){ax=b*q*u;ay=b*q*s.w;}else if(mode===1){ax=b*Math.abs(u)*u;ay=a*q*s.w;}else if(mode===2){ax=k*q*u;ay=k*q*s.w;}else{ax=a*q*u;ay=b*s.w*s.w;}
+s.v+=ax*dt;s.w+=(9.81-ay)*dt;s.x+=s.v*dt;s.y+=s.w*dt;}
+function drift(m,ft){const s={x:0,y:0,v:0,w:0};while(s.y<ft*0.3048)step(s,m*MPH,0.002);return s.x/0.0254;}
+function solve(ft,d){let a=0,b=150;for(let i=0;i<22;i++){const m=(a+b)/2;if(drift(m,ft)<d)a=m;else b=m;}return b;}
+function findWin(){const n=N-(N===10?1:tgt),lo=solve(12*n,g+NEED[mode]),hi=g+LIM[mode]<=0?0:solve((n===1?3:12*(n-1)+3)+EX[mode],g+LIM[mode]);return hi>=lo-0.01?[lo,Math.max(lo,hi)]:null;}
+function newWind(){
+C=[];const sg=0.15*U,lo=Math.log(0.001),dl=(Math.log(4)-lo)/50;
+for(let i=0;i<50;i++){const f=Math.exp(lo+(i+0.5)*dl),n=f*68/U,h=Math.PI*f;C.push({w:2*Math.PI*f,A:Math.sqrt(8*sg*sg*n/Math.pow(1+6*n,5/3)*dl),c:Math.sqrt(Math.exp(-0.83*f*91.44/U)),p:6.2832*Math.random(),q:6.2832*Math.random(),h:Math.sin(h)/h});}}
+const meter=t=>{let v=U;for(const c of C)v+=c.A*c.h*Math.cos(c.w*t+c.p);return v;};
+const local=t=>{let v=U;for(const c of C)v+=c.A*(c.c*Math.cos(c.w*(t-tau)+c.p)+Math.sqrt(1-c.c*c.c)*Math.cos(c.w*t+c.q));return Math.max(0,v);};
+function fall(t0){
+const s={x:0,y:0,v:0,w:0},p=[],dt=0.002;let ins=0,out=null,sum=0,V=0,i=0;
+for(;i<4000&&!out;i++){
+if(i%10===0)V=local(t0+i*dt);sum+=V;const pf=s.y/0.3048;step(s,V,dt);const ft=s.y/0.3048,x=s.x/0.0254,k=Math.floor(ft/12),n=N-k,rem=ft-12*k;
+if(i%4===0)p.push([Math.max(48,E+S*(g+HALF[mode]-x)),Y(ft)]);
+if(ins){if(ft>=3+12*(N-ins))out={k:'land',n:ins};continue;}
+if(n<1){if(ft>=12*N-6)out={k:'walk'};continue;}
+if(k>0&&pf<12*k){if(x>=g+NEED[mode]){ins=n;continue;}if(x>g+LIM[mode])out={k:'rail',n};}
+else if(rem<=3+EX[mode]&&x>g+LIM[mode])out={k:'rail',n};
+}
+return {p,out:out||{k:'walk'},avg:sum/i/MPH};}
+function build(){
+$('bld').replaceChildren();$('lbl').replaceChildren();say={};P=N===4?10:3.95;Y=f=>58+P*f;const z=P/10;
+el($('bld'),'path',{d:`M40 8 V${Y(12*N-6)} M8 ${Y(12*N-6)} H372`});
+for(let n=N;n>0;n--){const f=Y(3+12*(N-n));
+el($('bld'),'path',{d:`M40 ${f} H${E} V${f+4} H40 M${E-9} ${f} V${f-3*P} H${E} V${f}`});
+if(N===4||n===1||n===N)el($('lbl'),'text',{x:46,y:f-6}).textContent=ord(n);
+if(n<N){const q=el($('bld'),'g',{transform:`translate(95 ${f}) scale(${z})`});el(q,'circle',{cx:0,cy:-50,r:7});el(q,'path',{d:'M0 -43 V-20 L-7 -1 M0 -20 L7 -1 M-10 -28 L0 -38 L11 -29'});say[n]=el($('lbl'),'text',{x:N===4?112:104,y:f-(N===4?55:8)});}}
+$('cap').textContent=N===10?"At this point it's not aim. It's destiny.":'';}
+function rest(){const x=E+S*(g+HALF[mode]),l=$('log');l.setAttribute('rx',SH[mode][0]);l.setAttribute('ry',SH[mode][1]);place(x,Y(0),0);$('guy').setAttribute('transform',`translate(${x} 58)`);$('plank').setAttribute('d',`M${E-45} 56 H${x-8}`);$('trail').setAttribute('d','');for(const n in say)say[n].textContent='';}
+function place(x,y,a){const l=$('log');l.setAttribute('cx',x);l.setAttribute('cy',y);l.setAttribute('transform',`rotate(${a} ${x} ${y})`);}
+function setup(){
+g=+$('gap').value;mode=+$('ori').value;r=rho(+$('elev').value,+$('hum').value)*1.2/rho(0,50);
+$('gout').textContent=g+' in';$('hout').textContent=$('hum').value+'%';$('eout').textContent=(+$('elev').value).toLocaleString()+' ft';
+win=findWin();if(win){U=(win[0]+win[1])/2*MPH;}tau=91.44/U;newWind();clock=200*Math.random();
+document.querySelectorAll('#aim button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.n===(N===10?10:tgt))));
+const who=N===10?'1st floor from the 10th':ord(tgt)+' floor';
+$('info').textContent=win?`Target: ${who}, ${win[0].toFixed(1)} to ${win[1].toFixed(1)} mph. Gusts vary by about 15%.`:`No steady wind can reach the ${who} with this log and gap.`;
+$('lag').textContent='Gusts take '+Math.round(tau)+' s to get here';
+hits=tries=0;$('score').textContent='';$('res').textContent='Drop when the blue line is in the green band at the orange marker.';build();rest();draw();}
+const cy=v=>Math.min(108,Math.max(20,64-(v/U-1)*88));
+function draw(){
+const T=1.5*tau;let s='';for(let i=0;i<=100;i++)s+=(3.8*i).toFixed(1)+','+cy(meter(clock-T+T*i/100)).toFixed(1)+' ';
+$('ln').setAttribute('points',s);$('dot').setAttribute('cy',cy(meter(clock-tau)));$('now').textContent=Math.max(0,meter(clock)/MPH).toFixed(1);
+if(win){const a=cy(win[1]*MPH),b=cy(win[0]*MPH);$('band').setAttribute('y',Math.min(a,b-2));$('band').setAttribute('height',Math.max(2,b-a));}else $('band').setAttribute('height',0);}
+function drop(){
+if(busy)return;busy=true;rest();$('res').textContent='';const f=fall(clock),p=f.p,slow=2.5;let t0=null;
+function a(now){if(t0===null)t0=now;const i=Math.min(p.length-1,Math.floor((now-t0)/1000/slow/0.008));
+place(p[i][0],p[i][1],mode===2?i*4:0);let d='';for(let j=0;j<=i;j+=5)d+=(j?' L':'M')+p[j][0].toFixed(1)+' '+p[j][1].toFixed(1);$('trail').setAttribute('d',d);
+if(i<p.length-1){requestAnimationFrame(a);return;}
+const o=f.out,goal=N===10?1:tgt,w=' Wind on the way down averaged '+f.avg.toFixed(1)+' mph.';tries++;
+if(o.k==='land'){const ok=o.n===goal;if(ok)hits++;$('res').textContent=(ok?'Hit! ':'Wrong neighbor: ')+ord(o.n)+' floor.'+w;say[o.n].textContent=N===10&&ok?'Destiny.':'HEY!';}
+else if(o.k==='rail'){$('res').textContent=(o.n===N?'Own goal: your own rail.':'Hit the '+ord(o.n)+' floor rail.')+w;if(say[o.n])say[o.n].textContent='...what was that?';}
+else $('res').textContent='Sidewalk.'+w;
+$('score').textContent=hits+' for '+tries;busy=false;}
+requestAnimationFrame(a);}
+$('drop').addEventListener('click',drop);
+$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'Start wind':'Pause wind';});
+document.querySelectorAll('#aim button').forEach(b=>b.addEventListener('click',()=>{if(busy)return;const n=+b.dataset.n;N=n===10?10:4;if(n<10)tgt=n;setup();}));
+['ori','gap','hum','elev'].forEach(i=>$(i).addEventListener('input',()=>{if(!busy)setup();}));
+if(document.documentElement.hasAttribute('data-reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches){paused=true;$('pause').textContent='Start wind';}
+setup();let last=0,dr=0;
+function tick(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(!paused&&!busy){clock+=dt;if(now-dr>45){dr=now;draw();}}requestAnimationFrame(tick);}
+requestAnimationFrame(t=>{last=t;tick(t);});
+})();
+</script>
+</body></html>
